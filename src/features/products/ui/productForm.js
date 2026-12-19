@@ -5,7 +5,6 @@ import icon from '../../../shared/ui/icon.js';
 import productImage from '../../../shared/ui/productImage.js';
 import { isValidProduct, priceOf } from '../domain/product.js';
 
-/** Panel tambah dan perbarui. onSubmit menerima { name, price, imageFile } dan mengembalikan berhasil atau tidak. */
 const openProductForm = ({ product, onSubmit }) => {
   const title = product ? 'Perbarui produk' : 'Produk baru';
   let price = product ? digitsOnly(Math.round(priceOf(product))) : '';

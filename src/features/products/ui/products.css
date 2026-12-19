@@ -67,7 +67,6 @@
   pointer-events: none;
 }
 
-/* Tinggi gambar sama dengan lebar kartu (100%), jadi tombol berada di samping nama dan tidak menutupi gambar. */
 .tile__more {
   position: absolute;
   top: 0;

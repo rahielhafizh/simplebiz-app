@@ -1,4 +1,3 @@
-/** Tanggal transaksi disimpan sebagai teks YYYY-MM-DD menurut waktu setempat. */
 export const toIsoDate = (date) => [
   date.getFullYear(),
   String(date.getMonth() + 1).padStart(2, '0'),
@@ -27,3 +26,6 @@ export const formatDateWithDay = formatter({
 });
 const formatWeekday = formatter({ weekday: 'short' });
 export const formatDayLabel = (iso) => `${formatWeekday(iso)} ${parseIsoDate(iso).getDate()}`;
+
+const timeFormat = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' });
+export const formatTime = (timestamp) => timeFormat.format(new Date(timestamp));

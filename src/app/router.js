@@ -1,4 +1,3 @@
-/** Navigasi tanpa memuat ulang halaman. Alamat yang tidak dikenal menampilkan rute pertama. */
 const createRouter = ({ routes, show }) => {
   const match = (path) => routes.find((route) => route.path === path);
   const open = () => show(match(window.location.pathname) ?? routes[0]);

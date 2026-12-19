@@ -11,7 +11,9 @@ import showToast from '../../../shared/ui/toast.js';
 import {
   addToCart, canCheckout, countOf, decreaseInCart, totalOf,
 } from '../domain/cart.js';
+import { buildReceipt } from '../domain/receipt.js';
 import { cartItems, cashPresets, changeSummary } from './cartView.js';
+import { receiptActions, receiptButtons, receiptView } from './receipt.js';
 
 const MAX_CASH_DIGITS = 12;
 
@@ -53,17 +55,19 @@ const productList = ({ status, products, query }) => {
   }))}</div>`;
 };
 
-const showReceipt = (change) => {
+const showReceipt = (change, receipt) => {
   const { element, close } = openDialog({
     label: 'Transaksi tersimpan',
     content: html`<span class="success-mark">${icon('check', 24)}</span><h2>Transaksi tersimpan</h2>
       <div><div class="muted">Kembalian</div><div class="receipt-change">${formatRupiah(change)}</div></div>
-      <button type="button" class="button button--primary" data-action="next">Transaksi baru</button>`,
+      <button type="button" class="button button--primary" data-action="next">Transaksi baru</button>
+      <div class="dialog__actions">${receiptButtons()}</div>${receiptView(receipt, 'receipt--print-only')}`,
   });
-  onAction(element, { next: close });
+  onAction(element, { ...receiptActions(receipt), next: close });
 };
 
-const createCashierPage = ({ productService, checkoutService }) => ({ root, session: { userId } }) => {
+const createCashierPage = ({ productService, checkoutService, cartDraft }) => ({ root, session }) => {
+  const { userId } = session;
   render(root, layout(toIsoDate(new Date())));
   const find = (selector) => root.querySelector(selector);
   const list = find('[data-list]');
@@ -71,7 +75,13 @@ const createCashierPage = ({ productService, checkoutService }) => ({ root, sess
   const cashInput = find('[name="cash"]');
   const dateInput = find('[name="date"]');
 
-  // Hanya lencana yang berubah saat barang ditambah, supaya foto tidak dimuat ulang.
+  let lastToday = dateInput.value;
+  const followToday = () => {
+    const today = toIsoDate(new Date());
+    if (dateInput.value === lastToday) dateInput.value = today;
+    lastToday = today;
+  };
+
   const syncQuantities = ({ cart }) => {
     const quantities = new Map(cart.map((item) => [item.product.id, item.quantity]));
     list.querySelectorAll('.tile').forEach((tile) => {
@@ -101,13 +111,17 @@ const createCashierPage = ({ productService, checkoutService }) => ({ root, sess
     if (isListChanged) render(list, productList(state));
     syncQuantities(state);
     renderCart(state);
+    if (state.cart !== previous.cart) cartDraft.save(userId, state.cart);
   });
 
   const load = async () => {
     store.set({ status: 'loading' });
     render(list, productList(store.get()));
     try {
-      store.set({ products: await productService.list(userId), status: 'ready' });
+      const products = await productService.list(userId);
+      const { cart, hasMissing } = cartDraft.load(userId, products);
+      store.set({ products, cart, status: 'ready' });
+      if (hasMissing) showToast('Sebagian barang di keranjang sudah dihapus dari Produk.');
     } catch (error) {
       console.error('Produk gagal dimuat:', error);
       store.set({ status: 'error' });
@@ -120,25 +134,30 @@ const createCashierPage = ({ productService, checkoutService }) => ({ root, sess
   };
 
   const checkout = async () => {
+    followToday();
     const { cart, cash } = store.get();
     store.set({ saving: true });
+    cartDraft.clear();
+    const date = dateInput.value;
     try {
-      const { change } = await checkoutService.checkout({
-        userId, cart, cash, date: dateInput.value,
+      const { change, transaction } = await checkoutService.checkout({
+        userId, cart, cash, date,
       });
       store.set({ cart: [], cash: 0, saving: false });
       cartPanel.classList.remove('is-open');
-      if (root.isConnected) showReceipt(change);
+      if (root.isConnected) showReceipt(change, buildReceipt({ store: session, date, transaction }));
     } catch (error) {
       console.error('Transaksi gagal disimpan:', error);
+      cartDraft.save(userId, cart);
       showToast('Transaksi gagal disimpan. Coba lagi.');
       store.set({ saving: false });
     }
   };
 
-  // Keranjang dikunci selama penyimpanan, supaya isinya sama dengan yang tercatat.
   const changeCart = (nextState) => {
-    if (!store.get().saving) store.set(nextState(store.get()));
+    if (store.get().saving) return;
+    followToday();
+    store.set(nextState(store.get()));
   };
 
   onAction(root, {

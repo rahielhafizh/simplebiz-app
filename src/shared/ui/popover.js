@@ -1,7 +1,3 @@
-/**
- * Menu dan panel melayang. Pemicu diberi data-popover-trigger dan tepat diikuti
- * elemen data-popover. Nilai "menu" ikut tertutup saat salah satu isinya dipilih.
- */
 const OPEN_TRIGGER = '[data-popover-trigger][aria-expanded="true"]';
 
 const setOpen = (trigger, isOpen) => {

@@ -9,6 +9,8 @@ SimpleBiz menyediakan sejumlah fitur yang dirancang untuk memenuhi kebutuhan pel
 ### 1. Registrasi dan Login
 - Pengguna dapat mendaftarkan UMKM yang dimiliki dan login dengan akun UMKM tersebut.
 
+- Pengguna dapat mengubah nama, foto profil, dan password, serta memulihkan akun bila lupa password.
+
 ### 2. Pengelolaan Produk
 - Pengguna dapat memasukkan produk dagangan serta data yang mencakup nama produk, harga produk, dan gambar produk. 
 - Pengguna juga dapat memperbarui data produk dan menghapus data produk jika diperlukan. 
@@ -25,6 +27,8 @@ SimpleBiz menyediakan sejumlah fitur yang dirancang untuk memenuhi kebutuhan pel
 - Pengguna dapat melihat catatan transaksi yang dilakukan dalam rentang tanggal yang diinginkan dari tanggal awal hingga tanggal akhir yang diinginkan. 
 - Pengguna akan melihat catatan transaksi yang ditampilkan berdasarkan tanggal transaksi serta jumlah seluruh produk sekaligus jumlah seluruh harga dari produk yang ditransaksikan pada tanggal tersebut.
 - Pengguna juga dapat melihat detail dari transaksi yang dilakukan pada tanggal tertentu yang detailnya ditampilkan berdasarkan nama-nama produk serta jumlah produk, harga satuan produk, dan total harga dari produk tersebut.
+
+- Pengguna dapat melihat riwayat transaksi, membatalkan transaksi yang salah, mengirim atau mencetak struk, dan mengunduh data penjualan.
 
 #
 ## Resources Used

@@ -1,6 +1,5 @@
 import { generateProductId, isValidProduct, sortByName } from '../domain/product.js';
 
-// createdAt menyimpan jam dinding Jakarta, apa pun zona waktu perangkat.
 const jakartaNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
 
 const assertValid = (input) => {
@@ -18,10 +17,31 @@ const createProductService = ({ products, generateId = generateProductId, now = 
     }
   };
 
-  return {
-    list: async (userId) => sortByName(await products.findAll(userId)),
+  let live = null;
 
-    /** Foto opsional: tanpa berkas, imageSrc disimpan sebagai teks kosong. */
+  const watch = (userId) => {
+    live?.stop?.();
+    const current = { userId };
+    live = current;
+    current.ready = new Promise((resolve, reject) => {
+      current.stop = products.watchAll(userId, (items) => {
+        resolve();
+        current.items = items;
+      }, (error) => {
+        reject(error);
+        if (live === current) live = null;
+      });
+    });
+    return current;
+  };
+
+  return {
+    list: async (userId) => {
+      const current = live?.userId === userId ? live : watch(userId);
+      await current.ready;
+      return sortByName(current.items);
+    },
+
     create: async (userId, { name, price, imageFile }) => {
       assertValid({ name, price });
       const id = generateId();
@@ -31,7 +51,6 @@ const createProductService = ({ products, generateId = generateProductId, now = 
       });
     },
 
-    /** Tanpa berkas baru, foto yang tersimpan tidak disentuh. */
     update: async (userId, productId, { name, price, imageFile }) => {
       assertValid({ name, price });
       const changes = { name, price: String(price) };

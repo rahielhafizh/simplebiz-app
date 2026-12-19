@@ -37,14 +37,12 @@
   object-fit: contain;
 }
 
-/* Warna panel sama dengan tepi atas gambarnya, sehingga teks dan gambar menyatu. */
 .promo {
   overflow: hidden;
   border-radius: 32px;
   background: var(--backdrop);
 }
 
-/* Rasio gambar tidak pernah diubah, jadi tidak ada bagian yang terpotong. */
 .promo img {
   width: 100%;
   height: auto;
@@ -91,7 +89,6 @@
   line-height: 1.5;
 }
 
-/* Bagian atas gambar kosong, jadi boleh naik ke bawah tombol. */
 .promo--hero picture {
   display: block;
   margin-top: -2.5%;

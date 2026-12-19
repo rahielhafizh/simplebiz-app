@@ -1,6 +1,5 @@
 import { render } from './html.js';
 
-/** Memakai <dialog> bawaan browser: fokus terkunci dan Escape sudah ditangani. */
 const openDialog = ({
   content, label, variant = 'modal', onClose,
 }) => {

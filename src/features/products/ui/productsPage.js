@@ -1,6 +1,7 @@
 import createStore from '../../../shared/lib/store.js';
 import onAction from '../../../shared/ui/actions.js';
 import { emptyMessage, loadError, searchField } from '../../../shared/ui/components.js';
+import openConfirm from '../../../shared/ui/confirmDialog.js';
 import openDialog from '../../../shared/ui/dialog.js';
 import { html, render } from '../../../shared/ui/html.js';
 import icon from '../../../shared/ui/icon.js';
@@ -31,21 +32,6 @@ const showPhoto = (product) => {
       ${productImage(product, 'photo-view')}`,
   });
   onAction(element, { close });
-};
-
-const confirmRemoval = ({ name }, onConfirm) => {
-  const { element, close } = openDialog({
-    label: `Hapus ${name}?`,
-    content: html`<h2>Hapus ${name}?</h2><p class="muted">Produk tidak bisa dikembalikan.</p>
-      <div class="dialog__actions"><button type="button" class="button button--soft" data-action="cancel">Batal</button><button type="button" class="button button--danger" data-action="confirm">Hapus</button></div>`,
-  });
-  onAction(element, {
-    cancel: close,
-    confirm: () => {
-      close();
-      onConfirm();
-    },
-  });
 };
 
 const productList = ({ status, products, query }) => {
@@ -81,7 +67,6 @@ const createProductsPage = ({ productService }) => ({ root, session: { userId } 
     }
   };
 
-  /** Menjalankan perubahan lalu memuat ulang daftar dari database. */
   const change = async (run, failureMessage) => {
     try {
       await run();
@@ -107,10 +92,12 @@ const createProductsPage = ({ productService }) => ({ root, session: { userId } 
       onSubmit: (input) => change(() => productService.update(userId, id, input), SAVE_FAILED),
     }),
     view: ({ dataset: { id } }) => showPhoto(find(id)),
-    remove: ({ dataset: { id } }) => confirmRemoval(
-      find(id),
-      () => change(() => productService.remove(userId, id), REMOVE_FAILED),
-    ),
+    remove: ({ dataset: { id } }) => openConfirm({
+      title: `Hapus ${find(id).name}?`,
+      text: 'Produk tidak bisa dikembalikan.',
+      confirmText: 'Hapus',
+      onConfirm: () => change(() => productService.remove(userId, id), REMOVE_FAILED),
+    }),
   });
   root.querySelector('[name="search"]').addEventListener('input', ({ target }) => store.set({ query: target.value }));
 

@@ -163,6 +163,10 @@
 }
 
 @media (width <= 760px) {
+  .report-total strong {
+    font-size: calc(10.5vw / var(--text-scale));
+  }
+
   .chart__day {
     font-size: 12px;
   }
@@ -175,4 +179,45 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 40px;
   }
+}
+
+.report-total .button {
+  margin-top: 14px;
+}
+
+.day-views {
+  display: flex;
+  margin: 12px 0;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  text-align: left;
+}
+
+.history-item__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.history-item__arrow {
+  color: var(--muted);
+}
+
+.history-item.is-canceled strong {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.history-item.is-canceled .history-item__text .muted {
+  color: var(--danger);
 }

@@ -1,6 +1,5 @@
 import { priceOf } from '../../products/index.js';
 
-/** Keranjang adalah daftar { product, quantity } yang tidak pernah diubah di tempat. */
 export const addToCart = (cart, product) => {
   const exists = cart.some((item) => item.product.id === product.id);
   if (!exists) return [...cart, { product, quantity: 1 }];
@@ -19,7 +18,6 @@ export const countOf = (cart) => cart.reduce((count, item) => count + item.quant
 
 export const canCheckout = (cart, cash) => cart.length > 0 && cash >= totalOf(cart);
 
-/** Nominal uang yang lazim diterima di atas total belanja. */
 export const suggestCash = (total) => {
   if (total <= 0) return [];
   const roundUp = (step) => Math.ceil(total / step) * step;
@@ -27,7 +25,6 @@ export const suggestCash = (total) => {
   return [...options].filter((amount) => amount > total).slice(0, 2);
 };
 
-/** Bentuk transaksi di database. Jangan diubah tanpa migrasi data. */
 export const toTransaction = (cart) => ({
   products: cart.map((item) => ({
     productName: item.product.name,

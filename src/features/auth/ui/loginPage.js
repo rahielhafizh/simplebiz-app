@@ -8,6 +8,7 @@ const createLoginPage = ({ authService }) => ({ root, navigate }) => mountAuthFo
     label: 'Email', name: 'email', type: 'email', autocomplete: 'email',
   }],
   passwordAutocomplete: 'current-password',
+  hint: html`<a class="auth__hint" href="/forgot-password">Lupa password?</a>`,
   submitText: 'Masuk',
   footer: html`Belum punya akun? <a href="/register">Daftar</a>`,
   onSubmit: async ({ email, password }) => {

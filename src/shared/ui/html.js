@@ -13,15 +13,10 @@ const toHtml = (value) => {
   return String(value).replace(/[&<>"']/g, (char) => ENTITIES[char]);
 };
 
-/**
- * Template HTML yang selalu meng-escape isian, supaya nama produk atau toko
- * tidak pernah dibaca sebagai markup. Hasil html`` lain disisipkan apa adanya.
- */
 export const html = (strings, ...values) => new SafeHtml(
   strings.reduce((result, text, index) => result + toHtml(values[index - 1]) + text),
 );
 
-/** Mengganti isi elemen tanpa menghilangkan fokus dari kontrol yang punya data-key. */
 export const render = (element, content) => {
   const focusedKey = element.contains(document.activeElement)
     ? document.activeElement.dataset.key

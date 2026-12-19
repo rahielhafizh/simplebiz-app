@@ -1,4 +1,3 @@
-/** Penyimpan state kecil untuk satu halaman: setiap perubahan memanggil satu fungsi render. */
 const createStore = (initialState, onChange) => {
   let state = initialState;
   return {

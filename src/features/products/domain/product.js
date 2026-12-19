@@ -1,4 +1,3 @@
-/** Harga tersimpan sebagai teks di database, jadi ubah ke angka hanya saat menghitung. */
 export const priceOf = (product) => Number(product.price) || 0;
 
 export const sortByName = (products) => [...products].sort((a, b) => a.name.localeCompare(b.name));

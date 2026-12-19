@@ -10,6 +10,14 @@ const MESSAGES = {
   'auth/network-request-failed': 'Tidak ada koneksi internet.',
 };
 
+export const PHOTO_FAILED = 'profile/photo-failed';
+
+const WRONG_PASSWORD = ['auth/invalid-credential', 'auth/invalid-login-credentials', 'auth/wrong-password'];
+
+export const isWrongPassword = (error) => WRONG_PASSWORD.includes(error?.code);
+
+export const isUnknownAccount = (error) => error?.code === 'auth/user-not-found';
+
 const describeAuthError = (error, fallback) => MESSAGES[error?.code] ?? fallback;
 
 export default describeAuthError;

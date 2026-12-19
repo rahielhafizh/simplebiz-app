@@ -1,3 +1,5 @@
+import { isCanceled } from '../../sales/index.js';
+
 const summarizeProducts = (transactions) => {
   const products = new Map();
   transactions.flatMap((transaction) => transaction.products).forEach((sold) => {
@@ -14,10 +16,14 @@ const summarizeProducts = (transactions) => {
 
 const sumBy = (items, key) => items.reduce((total, item) => total + item[key], 0);
 
-const summarizeDay = ({ date, transactions }) => {
+const activeOf = (transactions) => transactions.filter((transaction) => !isCanceled(transaction));
+
+const summarizeDay = ({ date, transactions: history }) => {
+  const transactions = activeOf(history);
   const products = summarizeProducts(transactions);
   return {
     date,
+    history,
     products,
     transactions: transactions.length,
     quantity: sumBy(products, 'quantity'),
@@ -25,7 +31,6 @@ const summarizeDay = ({ date, transactions }) => {
   };
 };
 
-/** Tanggal berformat YYYY-MM-DD, jadi urutan teks sama dengan urutan waktu. */
 export const buildSalesReport = (records, { from, to }) => {
   const selected = records
     .filter(({ date }) => date >= from && date <= to)
@@ -33,7 +38,7 @@ export const buildSalesReport = (records, { from, to }) => {
   const days = selected.map(summarizeDay);
   return {
     days,
-    products: summarizeProducts(selected.flatMap((record) => record.transactions)),
+    products: summarizeProducts(selected.flatMap((record) => activeOf(record.transactions))),
     transactions: sumBy(days, 'transactions'),
     quantity: sumBy(days, 'quantity'),
     revenue: sumBy(days, 'revenue'),

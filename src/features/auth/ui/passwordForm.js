@@ -1,0 +1,31 @@
+import openDialog from '../../../shared/ui/dialog.js';
+import { html } from '../../../shared/ui/html.js';
+import icon from '../../../shared/ui/icon.js';
+import { enablePasswordToggles, passwordField } from './passwordField.js';
+import handleSubmit from './submitForm.js';
+
+const openPasswordForm = ({ email, onSubmit }) => {
+  const { element, close } = openDialog({
+    label: 'Ganti password',
+    variant: 'sheet',
+    content: html`<form class="form">
+      <div class="dialog__head"><h2>Ganti password</h2><button type="button" class="icon-button" data-close aria-label="Tutup" title="Tutup">${icon('close')}</button></div>
+      <input type="email" name="username" autocomplete="username" value="${email}" hidden>
+      ${passwordField({ label: 'Password lama', name: 'currentPassword', autocomplete: 'current-password' })}
+      ${passwordField({ label: 'Password baru', name: 'newPassword', autocomplete: 'new-password' })}
+      <p class="muted">Minimal 6 huruf atau angka. HP lain yang memakai akun ini akan diminta masuk lagi.</p>
+      <p class="form-error" role="alert" hidden></p>
+      <button type="submit" class="button button--primary form__submit">Simpan</button>
+    </form>`,
+  });
+  const form = element.querySelector('form');
+  enablePasswordToggles(form);
+  form.querySelector('[data-close]').addEventListener('click', close);
+  handleSubmit(form, async ({ currentPassword, newPassword }) => {
+    if (newPassword === currentPassword) throw new Error('Password baru masih sama dengan yang lama.');
+    await onSubmit({ currentPassword, newPassword });
+    close();
+  });
+};
+
+export default openPasswordForm;
