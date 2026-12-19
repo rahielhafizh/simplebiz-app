@@ -35,7 +35,8 @@ const layout = (date) => html`
       <div aria-live="polite" data-change></div>
       <button type="button" class="button button--primary" data-action="checkout">Konfirmasi</button>
     </div>
-  </aside>`;
+  </aside>
+  <div class="cart-scrim" data-action="hideCart"></div>`;
 
 const productList = ({ status, products, query }) => {
   if (status === 'loading') return emptyMessage('Memuat produk');
@@ -153,6 +154,9 @@ const createCashierPage = ({ productService, checkoutService }) => ({ root, sess
   });
   find('[name="search"]').addEventListener('input', ({ target }) => store.set({ query: target.value }));
   cashInput.addEventListener('input', () => store.set({ cash: Number(digitsOnly(cashInput.value).slice(0, MAX_CASH_DIGITS)) }));
+  cartPanel.addEventListener('keydown', ({ key }) => {
+    if (key === 'Escape' && cartPanel.classList.contains('is-open')) toggleCart(false);
+  });
   dateInput.addEventListener('change', () => store.set({}));
 
   return load();

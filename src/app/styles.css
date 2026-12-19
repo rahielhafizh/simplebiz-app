@@ -1,5 +1,6 @@
 @import '../shared/styles/base.css';
 @import '../shared/styles/components.css';
+@import '../shared/styles/productImage.css';
 @import './shell.css';
 @import '../features/landing/ui/landing.css';
 @import '../features/auth/ui/auth.css';

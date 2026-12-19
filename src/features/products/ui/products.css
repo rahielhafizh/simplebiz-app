@@ -27,13 +27,10 @@
 
 .tile__photo {
   width: 100%;
-  aspect-ratio: 4 / 3;
-  border-radius: 18px;
-  font-size: 28px;
 }
 
 .tile.is-selected .tile__photo {
-  box-shadow: 0 0 0 2px var(--accent);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
 }
 
 .tile__text {
@@ -42,10 +39,6 @@
 }
 
 .tile__name {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
   line-height: 1.35;
   overflow-wrap: anywhere;
   text-wrap: balance;
@@ -74,16 +67,25 @@
   pointer-events: none;
 }
 
+/* Tinggi gambar sama dengan lebar kartu (100%), jadi tombol berada di samping nama dan tidak menutupi gambar. */
 .tile__more {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 0;
+  right: -8px;
+  margin-top: calc(100% + 4px);
+  color: var(--ink);
+}
+
+.tile:has(.tile__more) .tile__text {
+  padding-right: 34px;
 }
 
 .tile__menu {
-  top: 48px;
-  right: 4px;
-  width: 148px;
+  top: 0;
+  right: 0;
+  width: min(156px, 100%);
+  margin-top: 100%;
+  transform: translateY(-100%);
 }
 
 .photo-field {
@@ -106,9 +108,10 @@
 
 .photo-field__photo {
   width: 100%;
-  aspect-ratio: 4 / 3;
-  border-radius: 18px;
-  font-size: 44px;
+}
+
+.photo-view {
+  width: 100%;
 }
 
 .photo-field__button {

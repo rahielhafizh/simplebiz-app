@@ -1,14 +1,15 @@
 import { formatRupiah } from '../../../shared/lib/currency.js';
-import { emptyMessage, thumbnail } from '../../../shared/ui/components.js';
+import { emptyMessage } from '../../../shared/ui/components.js';
 import { html } from '../../../shared/ui/html.js';
 import icon from '../../../shared/ui/icon.js';
+import productImage from '../../../shared/ui/productImage.js';
 import { subtotalOf, suggestCash, totalOf } from '../domain/cart.js';
 
 const cartItem = (item) => {
   const { product: { id, name, imageSrc }, quantity } = item;
   const isLast = quantity === 1;
   return html`<div class="cart-item">
-    ${thumbnail({ name, imageSrc }, 'cart-item__photo')}
+    ${productImage({ name, imageSrc }, 'cart-item__photo')}
     <div class="cart-item__text"><div class="cart-item__name">${name}</div><div class="muted numeric">${formatRupiah(subtotalOf(item))}</div></div>
     <div class="stepper">
       <button type="button" data-action="decrease" data-id="${id}" data-key="decrease-${id}" aria-label="${isLast ? 'Hapus' : 'Kurangi satu'} ${name}">${icon(isLast ? 'trash' : 'minus', 17)}</button>

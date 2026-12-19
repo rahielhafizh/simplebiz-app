@@ -11,7 +11,7 @@
 .cart__head {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   margin-right: -10px;
 }
 
@@ -20,9 +20,10 @@
 }
 
 .cart__head input {
-  width: 136px;
+  flex: 0 1 136px;
+  min-width: 112px;
   height: 44px;
-  padding: 0 6px;
+  padding: 0;
   border: 0;
   border-radius: 12px;
   background: transparent;
@@ -31,6 +32,7 @@
 }
 
 .cart__close,
+.cart-scrim,
 .cart-bar {
   display: none;
 }
@@ -51,8 +53,7 @@
 }
 
 .cart-item__photo {
-  width: 48px;
-  height: 48px;
+  width: 56px;
   border-radius: 12px;
 }
 
@@ -192,18 +193,61 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes cart-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
 @media (width <= 760px) {
   .cart {
     position: fixed;
-    inset: 0;
-    z-index: 7;
+    inset: auto 0 0;
+    z-index: 8;
     display: none;
     width: auto;
+    max-height: 80dvh;
+    padding: 10px 20px max(16px, env(safe-area-inset-bottom));
     border: 0;
+    border-radius: 24px 24px 0 0;
   }
 
   .cart.is-open {
     display: flex;
+    animation: cart-rise 0.24s ease-out;
+  }
+
+  /* Halaman kasir tetap terlihat di belakang; ketuk untuk kembali. */
+  .cart.is-open + .cart-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 7;
+    display: block;
+    background: var(--scrim);
+  }
+
+  .cart__items {
+    flex: 0 1 auto;
+    min-height: 88px;
+    padding-top: 0;
+  }
+
+  .cart__items .empty {
+    margin: 24px 0;
+  }
+
+  .cart__pay {
+    flex: none;
+    gap: 10px;
+    padding-top: 12px;
+  }
+
+  .cart__total strong {
+    font-size: 26px;
+  }
+
+  .cash-field {
+    height: 50px;
   }
 
   .cart__close {
@@ -226,5 +270,11 @@
 
   .cart-bar strong {
     font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart.is-open {
+    animation: none;
   }
 }

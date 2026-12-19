@@ -1,8 +1,8 @@
 import { digitsOnly, formatRupiah } from '../../../shared/lib/currency.js';
-import { thumbnail } from '../../../shared/ui/components.js';
 import openDialog from '../../../shared/ui/dialog.js';
 import { html, render } from '../../../shared/ui/html.js';
 import icon from '../../../shared/ui/icon.js';
+import productImage from '../../../shared/ui/productImage.js';
 import { isValidProduct, priceOf } from '../domain/product.js';
 
 /** Panel tambah dan perbarui. onSubmit menerima { name, price, imageFile } dan mengembalikan berhasil atau tidak. */
@@ -36,7 +36,7 @@ const openProductForm = ({ product, onSubmit }) => {
   const sync = () => {
     const name = field('name').value;
     const imageSrc = previewUrl || product?.imageSrc;
-    render(form.querySelector('[data-preview]'), thumbnail({ name, imageSrc }, 'photo-field__photo'));
+    render(form.querySelector('[data-preview]'), productImage({ name, imageSrc }, 'photo-field__photo'));
     form.querySelector('[data-photo-text]').textContent = imageSrc ? 'Ganti' : 'Pilih foto';
     form.querySelector('[data-clear-photo]').hidden = saving || !imageFile;
     submit.disabled = saving || !isValidProduct({ name, price });

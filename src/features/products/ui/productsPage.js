@@ -4,6 +4,7 @@ import { emptyMessage, loadError, searchField } from '../../../shared/ui/compone
 import openDialog from '../../../shared/ui/dialog.js';
 import { html, render } from '../../../shared/ui/html.js';
 import icon from '../../../shared/ui/icon.js';
+import productImage from '../../../shared/ui/productImage.js';
 import showToast from '../../../shared/ui/toast.js';
 import { PHOTO_FAILED } from '../application/productService.js';
 import { filterByName } from '../domain/product.js';
@@ -14,12 +15,23 @@ const SAVE_FAILED = 'Produk gagal disimpan. Coba lagi.';
 const PHOTO_FAILED_MESSAGE = 'Foto tidak bisa diproses, produk belum disimpan. Pilih foto lain atau hapus fotonya.';
 const REMOVE_FAILED = 'Produk gagal dihapus. Coba lagi.';
 
-const productMenu = ({ id, name }) => html`
+const productMenu = ({ id, name, imageSrc }) => html`
   <button type="button" class="icon-button tile__more" data-popover-trigger aria-expanded="false" aria-label="Tindakan untuk ${name}">${icon('more')}</button>
-  <div class="menu tile__menu" data-popover="menu" hidden>
+  <div class="menu tile__menu" data-popover="menu" hidden>${imageSrc && html`
+    <button type="button" data-action="view" data-id="${id}">${icon('eye', 18)}Lihat foto</button>`}
     <button type="button" data-action="edit" data-id="${id}">${icon('edit', 18)}Perbarui</button>
     <button type="button" class="is-danger" data-action="remove" data-id="${id}">${icon('trash', 18)}Hapus</button>
   </div>`;
+
+const showPhoto = (product) => {
+  const { element, close } = openDialog({
+    label: `Foto ${product.name}`,
+    variant: 'photo',
+    content: html`<div class="dialog__head"><h2>${product.name}</h2><button type="button" class="icon-button" data-action="close" aria-label="Tutup" title="Tutup">${icon('close')}</button></div>
+      ${productImage(product, 'photo-view')}`,
+  });
+  onAction(element, { close });
+};
 
 const confirmRemoval = ({ name }, onConfirm) => {
   const { element, close } = openDialog({
@@ -94,6 +106,7 @@ const createProductsPage = ({ productService }) => ({ root, session: { userId } 
       product: find(id),
       onSubmit: (input) => change(() => productService.update(userId, id, input), SAVE_FAILED),
     }),
+    view: ({ dataset: { id } }) => showPhoto(find(id)),
     remove: ({ dataset: { id } }) => confirmRemoval(
       find(id),
       () => change(() => productService.remove(userId, id), REMOVE_FAILED),

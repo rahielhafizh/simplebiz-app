@@ -1,7 +1,8 @@
 import { formatRupiah, formatThousands } from '../../../shared/lib/currency.js';
 import { formatDate, formatDateWithDay, formatDayLabel } from '../../../shared/lib/date.js';
-import { segmented, thumbnail } from '../../../shared/ui/components.js';
+import { segmented } from '../../../shared/ui/components.js';
 import { html } from '../../../shared/ui/html.js';
+import productImage from '../../../shared/ui/productImage.js';
 import { rankProducts } from '../domain/salesReport.js';
 
 const CHART_HEIGHT = 180;
@@ -37,4 +38,4 @@ export const productRanking = (products, order, imageOf) => html`<section>
     { text: 'Terendah', value: 'lowest', active: order === 'lowest' },
   ])}</div>
   ${rankProducts(products, order).map(({ name, quantity, revenue }) => html`<div class="rank-item">
-    ${thumbnail({ name, imageSrc: imageOf(name) }, 'rank-item__photo')}<span class="rank-item__text"><span class="rank-item__name">${name}</span><span class="muted numeric">${formatRupiah(revenue)}</span></span><strong class="numeric">${quantity}</strong></div>`)}</section>`;
+    ${productImage({ name, imageSrc: imageOf(name) }, 'rank-item__photo')}<span class="rank-item__text"><span class="rank-item__name">${name}</span><span class="muted numeric">${formatRupiah(revenue)}</span></span><strong class="numeric">${quantity}</strong></div>`)}</section>`;
