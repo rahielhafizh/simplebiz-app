@@ -1,0 +1,8 @@
+@import '../shared/styles/base.css';
+@import '../shared/styles/components.css';
+@import './shell.css';
+@import '../features/landing/ui/landing.css';
+@import '../features/auth/ui/auth.css';
+@import '../features/products/ui/products.css';
+@import '../features/sales/ui/sales.css';
+@import '../features/reports/ui/reports.css';

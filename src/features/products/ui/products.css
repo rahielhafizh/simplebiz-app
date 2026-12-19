@@ -1,0 +1,150 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 24px 16px;
+}
+
+.tiles--wide {
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+}
+
+.tile {
+  position: relative;
+  min-width: 0;
+}
+
+.tile__main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  text-align: left;
+}
+
+.tile__photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+  font-size: 28px;
+}
+
+.tile.is-selected .tile__photo {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.tile__text {
+  width: 100%;
+  padding: 0 2px;
+}
+
+.tile__name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.tile__price {
+  display: block;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile__badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 13px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 26px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.tile__more {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
+.tile__menu {
+  top: 48px;
+  right: 4px;
+  width: 148px;
+}
+
+.photo-field {
+  position: relative;
+  border-radius: 18px;
+}
+
+.photo-field:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.photo-field__clear {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.photo-field__photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 18px;
+  font-size: 44px;
+}
+
+.photo-field__button {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.photo-field input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.form__submit {
+  flex: none;
+  margin-top: auto;
+}
+
+@media (width <= 760px) {
+  .tiles,
+  .tiles--wide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+}

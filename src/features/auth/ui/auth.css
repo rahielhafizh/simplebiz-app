@@ -1,0 +1,56 @@
+.auth {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: 40px 20px;
+}
+
+.auth__box {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 352px;
+}
+
+.auth__logo {
+  align-self: flex-start;
+}
+
+.auth__logo img {
+  width: 46px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.auth h1 {
+  margin: 6px 0 10px;
+  font-size: 30px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.auth .button {
+  margin-top: 8px;
+}
+
+.auth__footer {
+  margin-top: 4px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.password {
+  position: relative;
+}
+
+.password input {
+  padding-right: 52px;
+}
+
+.password .icon-button {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+}

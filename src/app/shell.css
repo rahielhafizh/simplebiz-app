@@ -1,0 +1,143 @@
+.app {
+  display: flex;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.app__content {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.nav {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 84px;
+  padding: 20px 0;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.nav__logo {
+  margin-bottom: 20px;
+}
+
+.nav__logo img {
+  width: 36px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.nav__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 72px;
+  padding: 4px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.nav__link span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 32px;
+  border-radius: 16px;
+}
+
+.nav__link:hover span {
+  background: var(--fill);
+}
+
+.nav__link[aria-current] {
+  color: var(--accent);
+}
+
+.nav__link[aria-current] span {
+  background: var(--accent-tint);
+}
+
+.profile {
+  position: relative;
+  margin-top: auto;
+}
+
+.profile__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.profile__button span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.profile__menu {
+  bottom: 4px;
+  left: 64px;
+  width: 232px;
+}
+
+.profile__info {
+  padding: 10px 10px 12px;
+  overflow-wrap: anywhere;
+}
+
+.profile__info div {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (width <= 760px) {
+  .app {
+    flex-direction: column-reverse;
+  }
+
+  .nav {
+    flex-direction: row;
+    justify-content: space-around;
+    width: auto;
+    padding: 6px 8px 10px;
+    border-top: 1px solid var(--line);
+    border-right: 0;
+  }
+
+  .nav__logo {
+    display: none;
+  }
+
+  .profile {
+    margin: 0;
+  }
+
+  .profile__menu {
+    right: 0;
+    bottom: 64px;
+    left: auto;
+  }
+}

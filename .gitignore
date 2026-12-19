@@ -1,0 +1,47 @@
+# Rahasia dan kredensial
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*serviceAccount*.json
+*service-account*.json
+*-adminsdk-*.json
+credentials*.json
+src/config/firebase.js
+
+# Data dan cadangan
+*.sql
+*.sqlite
+*.bak
+*.dump
+*.log
+
+# Berkas internal
+/docs/
+/tests/
+/firestore.rules
+/firebase.json
+/.firebaserc
+/.firebase/
+/.eslintrc.json
+/coverage/
+/.claude/
+/CLAUDE.md
+
+# Hasil build dan dependensi
+dist
+node_modules
+.parcel-cache
+.cache
+
+# Editor dan sistem operasi
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
