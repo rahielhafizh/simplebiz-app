@@ -17,8 +17,8 @@ const openExpenseForm = ({ expense, onSubmit, onRemove }) => {
     variant: 'sheet',
     content: html`<form class="form" novalidate>
       <div class="dialog__head"><h2>${title}</h2><button type="button" class="icon-button" data-action="close" aria-label="Tutup" title="Tutup">${icon('close')}</button></div>
-      <label class="field field--amount"><span>Berapa uangnya?</span><input name="amount" inputmode="numeric" autocomplete="off" placeholder="Rp0" autofocus value="${expense && formatRupiah(expense.amount)}"></label>
-      <fieldset class="kinds"><legend>Untuk apa?</legend>${KINDS.map(({ id, text, icon: iconName }) => html`
+      <label class="field field--amount"><span>Jumlah</span><input name="amount" inputmode="numeric" autocomplete="off" placeholder="Rp0" autofocus value="${expense && formatRupiah(expense.amount)}"></label>
+      <fieldset class="kinds"><legend>Jenis</legend>${KINDS.map(({ id, text, icon: iconName }) => html`
         <label class="kind"><input type="radio" name="kind" value="${id}" ${id === chosenKind && html`checked`}>${icon(iconName)}<span>${text}</span></label>`)}</fieldset>
       <label class="field"><span>Tanggal</span><input type="date" name="date" max="${today}" value="${expense?.date ?? today}"></label>
       <label class="field"><span>Catatan (opsional)</span><input name="note" autocomplete="off" maxlength="${MAX_NOTE}" value="${expense?.note}"></label>
@@ -47,9 +47,9 @@ const openExpenseForm = ({ expense, onSubmit, onRemove }) => {
   handleSubmit(form, async (values) => {
     const amount = Number(digitsOnly(values.amount));
 
-    if (!amount) throw new Error('Tulis dulu berapa uangnya.');
-    if (!values.date) throw new Error('Pilih tanggalnya.');
-    if (values.date > today) throw new Error('Tanggal tidak boleh melewati hari ini.');
+    if (!amount) throw new Error('Jumlah wajib diisi.');
+    if (!values.date) throw new Error('Tanggal wajib diisi.');
+    if (values.date > today) throw new Error('Tanggal melewati hari ini.');
 
     await onSubmit({ ...values, amount });
     close();

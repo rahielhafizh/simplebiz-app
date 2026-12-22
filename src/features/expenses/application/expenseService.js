@@ -1,6 +1,7 @@
+import createAttempts from '../../../shared/lib/attempts.js';
 import { toIsoDate } from '../../../shared/lib/date.js';
 import {
-  createExpense, isValidExpense, MAX_NOTE, sortByNewest,
+  createExpense, createExpenseId, isValidExpense, MAX_NOTE, sortByNewest,
 } from '../domain/expense.js';
 
 const clean = ({
@@ -15,9 +16,13 @@ const clean = ({
   return input;
 };
 
-const createExpenseService = ({ expenses }) => ({
+const createExpenseService = ({ expenses, attempts = createAttempts(createExpenseId) }) => ({
   list: async (userId, range) => sortByNewest(await expenses.findBetween(userId, range)),
-  create: async (userId, input) => expenses.create(userId, createExpense(clean(input))),
+  create: async (userId, input) => {
+    const cleaned = clean(input);
+
+    return attempts.run(userId, (id) => expenses.create(userId, createExpense(cleaned, id)));
+  },
   update: async (userId, expenseId, input) => expenses.update(userId, expenseId, clean(input)),
   remove: (userId, expenseId) => expenses.remove(userId, expenseId),
 });

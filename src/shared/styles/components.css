@@ -357,6 +357,29 @@
   color: var(--danger);
 }
 
+.connection {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  background: var(--gold-soft);
+  color: var(--warning);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.connection[hidden] {
+  display: none;
+}
+
+:root:has(.connection:not([hidden])) {
+  --viewport: calc(100dvh / var(--text-scale) - 40px);
+}
+
 .segmented {
   display: flex;
   padding: 4px;

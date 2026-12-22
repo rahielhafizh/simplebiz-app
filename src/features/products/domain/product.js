@@ -8,6 +8,8 @@ export const filterByName = (products, text) => {
   return products.filter((product) => product.name.toLowerCase().includes(keyword));
 };
 
+export const isSameProduct = (a, b) => ['name', 'price', 'imageSrc'].every((key) => a[key] === b[key]);
+
 export const isValidProduct = ({ name, price }) => name.trim() !== '' && Number(price) > 0;
 
 const randomPart = () => Math.random().toString(36).substring(2, 15);

@@ -65,7 +65,7 @@ const openProfileForm = ({ profile, onSubmit }) => {
         </button>
       </div>
       <label class="field"
-        ><span>Nama Anda</span
+        ><span>Nama</span
         ><input
           name="name"
           autocomplete="name"
@@ -83,7 +83,7 @@ const openProfileForm = ({ profile, onSubmit }) => {
           required
       /></label>
       <label class="field"
-        ><span>Nomor HP toko (opsional)</span
+        ><span>Nomor HP (opsional)</span
         ><input
           name="phone"
           type="tel"
@@ -92,14 +92,14 @@ const openProfileForm = ({ profile, onSubmit }) => {
           value="${initial.phone}"
       /></label>
       <label class="field"
-        ><span>Alamat toko (opsional)</span
+        ><span>Alamat (opsional)</span
         ><input
           name="address"
           autocomplete="street-address"
           maxlength="${MAX_ADDRESS}"
           value="${initial.address}"
       /></label>
-      <p class="muted">Nomor HP dan alamat ditulis di struk.</p>
+      <p class="muted">Nomor HP dan alamat tampil di struk.</p>
       <p class="form-error" role="alert" hidden></p>
       <button type="submit" class="button button--primary form__submit">
         Simpan
@@ -120,7 +120,7 @@ const openProfileForm = ({ profile, onSubmit }) => {
       avatar({ name: umkmInput.value, photoSrc }, "avatar--large"),
     );
 
-    photoText.textContent = photoSrc ? "Ganti foto" : "Pilih foto";
+    photoText.textContent = photoSrc ? "Ubah foto" : "Pilih foto";
     removeButton.hidden = !photoSrc;
   };
 
@@ -151,7 +151,7 @@ const openProfileForm = ({ profile, onSubmit }) => {
     const cleanPhone = (values.phone ?? "").trim();
 
     if (cleanPhone && !isValidPhone(normalizePhone(cleanPhone))) {
-      throw new Error("Nomor HP harus 9 sampai 14 angka.");
+      throw new Error("Nomor HP harus 9–14 angka.");
     }
 
     await onSubmit({

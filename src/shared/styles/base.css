@@ -42,7 +42,13 @@
   --shadow-raised: 0 1px 3px rgb(11 20 55 / 16%);
 }
 
-:root[data-text-size='large'] {
+:root[data-text-size="small"] {
+  --text-scale: 0.9;
+
+  zoom: var(--text-scale);
+}
+
+:root[data-text-size="large"] {
   --text-scale: 1.15;
 
   zoom: var(--text-scale);
@@ -58,7 +64,10 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 400 15px/1.45 Geist, system-ui, sans-serif;
+  font:
+    400 15px/1.45 Geist,
+    system-ui,
+    sans-serif;
 }
 
 h1,
@@ -178,6 +187,9 @@ strong {
   button,
   input,
   .button {
-    transition: background-color 0.12s, color 0.12s, border-color 0.12s;
+    transition:
+      background-color 0.12s,
+      color 0.12s,
+      border-color 0.12s;
   }
 }

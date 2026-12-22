@@ -11,6 +11,12 @@ export const createTransaction = (cart, cash, now = new Date()) => ({
 
 export const isDebt = ({ debt }) => debt > 0;
 
+const contentOf = ({ date, transaction: { products, cash, debt, customerName } }) => JSON.stringify([
+  date, products, cash, debt, customerName?.toLowerCase(),
+]);
+
+export const isSameSale = (sale, other) => contentOf(sale) === contentOf(other);
+
 export const isCanceled = (transaction) => Boolean(transaction.canceledAt);
 
 export const totalOfTransaction = ({ products }) => products

@@ -38,7 +38,7 @@ const openProductForm = ({ product, onSubmit }) => {
     const imageSrc = previewUrl || product?.imageSrc;
 
     render(form.querySelector('[data-preview]'), productImage({ name, imageSrc }, 'photo-field__photo'));
-    form.querySelector('[data-photo-text]').textContent = imageSrc ? 'Ganti foto' : 'Tambah foto (opsional)';
+    form.querySelector('[data-photo-text]').textContent = imageSrc ? 'Ubah foto' : 'Tambah foto (opsional)';
     form.querySelector('[data-clear-photo]').hidden = saving || !imageFile;
     submit.disabled = saving || !isValidProduct({ name, price });
     setBusy(submit, saving);

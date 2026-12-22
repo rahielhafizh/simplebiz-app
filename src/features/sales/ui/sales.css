@@ -91,8 +91,13 @@
   background: var(--fill);
 }
 
-.stepper span {
-  min-width: 18px;
+.stepper input {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
   font-weight: 600;
   text-align: center;
 }
@@ -233,6 +238,17 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    min-width: 0;
+  }
+
+  .cart-bar__label .count {
+    flex: none;
+  }
+
+  .cart-bar__label span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .cart-bar strong {
@@ -247,26 +263,26 @@
 }
 
 @media (width <= 374px) {
-  :root[data-text-size='large'] .cart__head {
+  :root[data-text-size="large"] .cart__head {
     flex-wrap: wrap;
   }
 
-  :root[data-text-size='large'] .cart__head input {
+  :root[data-text-size="large"] .cart__head input {
     flex-basis: 100%;
     order: 1;
   }
 
-  :root[data-text-size='large'] .cart-bar .button {
+  :root[data-text-size="large"] .cart-bar .button {
     padding: 0 14px;
     gap: 8px;
     font-size: 15px;
   }
 
-  :root[data-text-size='large'] .cart-bar strong {
+  :root[data-text-size="large"] .cart-bar strong {
     font-size: 17px;
   }
 
-  :root[data-text-size='large'] .preset {
+  :root[data-text-size="large"] .preset {
     font-size: 12px;
   }
 }
@@ -313,7 +329,7 @@
   width: 24px;
   margin: 10px auto 0;
   border-bottom: 1px solid;
-  content: '';
+  content: "";
 }
 
 .receipt__store:not(:last-child)::after {
@@ -409,7 +425,7 @@
 }
 
 @media print {
-  :root[data-text-size='large'] {
+  :root[data-text-size] {
     --text-scale: 1;
   }
 
@@ -450,21 +466,21 @@
 }
 
 @media (width <= 374px) {
-  :root[data-text-size='large'] .cart {
+  :root[data-text-size="large"] .cart {
     overflow-y: auto;
   }
 
-  :root[data-text-size='large'] .cart__items {
+  :root[data-text-size="large"] .cart__items {
     flex: none;
     overflow: visible;
   }
 
-  :root[data-text-size='large'] .cart__pay .button {
+  :root[data-text-size="large"] .cart__pay .button {
     padding: 0 8px;
     font-size: 15px;
   }
 
-  :root[data-text-size='large'] .receipt-change {
+  :root[data-text-size="large"] .receipt-change {
     font-size: 32px;
   }
 }

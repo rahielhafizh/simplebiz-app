@@ -6,7 +6,7 @@ const paymentOf = (transaction, total) => {
   const { cash, customerName, debt } = transaction;
 
   if (isDebt(transaction)) {
-    return [cash > 0 && ['Uang diterima', formatRupiah(cash)], [`Utang ${customerName}`, formatRupiah(debt)]].filter(Boolean);
+    return [cash > 0 && ['Uang diterima', formatRupiah(cash)], [`Hutang ${customerName}`, formatRupiah(debt)]].filter(Boolean);
   }
 
   return cash === undefined ? [] : [['Uang diterima', formatRupiah(cash)], ['Kembalian', formatRupiah(cash - total)]];

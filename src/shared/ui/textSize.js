@@ -1,10 +1,13 @@
-const KEY = 'simplebiz:text-size';
+const KEY = "simplebiz:text-size";
+const SIZES = ["small", "normal", "large"];
 
 export const getTextSize = () => {
   try {
-    return window.localStorage.getItem(KEY) === 'large' ? 'large' : 'normal';
+    const size = window.localStorage.getItem(KEY);
+
+    return SIZES.includes(size) ? size : "normal";
   } catch {
-    return 'normal';
+    return "normal";
   }
 };
 
@@ -18,6 +21,6 @@ export const setTextSize = (size) => {
   try {
     window.localStorage.setItem(KEY, size);
   } catch (error) {
-    console.error('Ukuran tulisan tidak tersimpan:', error);
+    console.error("Ukuran tulisan tidak tersimpan:", error);
   }
 };

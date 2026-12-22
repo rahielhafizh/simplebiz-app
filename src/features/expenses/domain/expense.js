@@ -12,11 +12,15 @@ export const kindOf = ({ kind }) => KINDS.find(({ id }) => id === kind) ?? KINDS
 
 const randomPart = () => Math.random().toString(36).slice(2, 12);
 
-export const createExpense = (input, now = new Date()) => ({
-  id: `${now.getTime().toString(36)}${randomPart()}`,
+export const createExpenseId = () => `${Date.now().toString(36)}${randomPart()}`;
+
+export const createExpense = (input, id = createExpenseId(), now = new Date()) => ({
+  id,
   createdAt: now.toISOString(),
   ...input,
 });
+
+export const isSameExpense = (a, b) => ['amount', 'kind', 'date', 'note'].every((key) => a[key] === b[key]);
 
 export const isValidExpense = ({ amount, kind, date }, today) => Number.isSafeInteger(amount) && amount > 0
   && KINDS.some(({ id }) => id === kind) && Boolean(date) && date <= today;

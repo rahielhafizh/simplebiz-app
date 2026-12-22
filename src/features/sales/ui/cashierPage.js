@@ -1,5 +1,6 @@
 import { digitsOnly, formatRupiah } from "../../../shared/lib/currency.js";
 import { toIsoDate } from "../../../shared/lib/date.js";
+import { describeUnsure } from "../../../shared/lib/saveError.js";
 import createStore from "../../../shared/lib/store.js";
 import accountLink from "../../../shared/ui/accountLink.js";
 import onAction from "../../../shared/ui/actions.js";
@@ -10,6 +11,7 @@ import {
   searchField,
   skeleton,
 } from "../../../shared/ui/components.js";
+import openConfirm from "../../../shared/ui/confirmDialog.js";
 import openDialog from "../../../shared/ui/dialog.js";
 import { html, render } from "../../../shared/ui/html.js";
 import icon from "../../../shared/ui/icon.js";
@@ -18,15 +20,25 @@ import { balanceOf, openDebtForm } from "../../debts/index.js";
 import { guideCard } from "../../help/index.js";
 import { filterByName, priceOf, productTile } from "../../products/index.js";
 import {
+  ALREADY_SAVED,
+  DATE_REJECTED,
+} from "../application/checkoutService.js";
+import {
   addToCart,
   canCheckout,
   countOf,
   decreaseInCart,
   paidOf,
+  setQuantity,
   totalOf,
 } from "../domain/cart.js";
 import { buildReceipt } from "../domain/receipt.js";
-import { cartItems, cashPresets, changeSummary } from "./cartView.js";
+import {
+  cartItems,
+  cashPresets,
+  changeSummary,
+  syncCartItems,
+} from "./cartView.js";
 import {
   receiptActions,
   receiptButtons,
@@ -36,6 +48,18 @@ import {
 } from "./receipt.js";
 
 const MAX_CASH_DIGITS = 12;
+
+const describeFailure = (error, action) => {
+  const { code, message, total } = error;
+
+  if (code === DATE_REJECTED) return message;
+
+  if (code === ALREADY_SAVED) {
+    return `Penjualan ${formatRupiah(total)} sudah tersimpan. Penjualan lain? Ketuk ${action} lagi.`;
+  }
+
+  return describeUnsure(error, action);
+};
 
 const layout = (date, session) =>
   html` <main class="page">
@@ -52,7 +76,8 @@ const layout = (date, session) =>
           data-action="showCart"
         >
           <span class="cart-bar__label"
-            ><span class="count" data-count></span>Lihat keranjang</span
+            ><span class="count" data-count></span
+            ><span>Lihat keranjang</span></span
           ><strong data-total></strong>
         </button>
       </div>
@@ -66,6 +91,7 @@ const layout = (date, session) =>
           aria-label="Tanggal transaksi"
           title="Tanggal transaksi"
           value="${date}"
+          max="${date}"
         />
         <button
           type="button"
@@ -122,8 +148,8 @@ const productList = ({ status, products, query }, hasGuide) => {
   if (!products.length) {
     return emptyState({
       iconName: "box",
-      title: "Produk Anda muncul di sini",
-      text: "Setelah itu, cukup pilih produknya untuk berjualan.",
+      title: "Belum ada produk",
+      text: "Tambah produk untuk mulai berjualan.",
       action:
         !hasGuide &&
         html`<a class="button button--primary" href="/product"
@@ -174,11 +200,11 @@ const showReceipt = (change, receipt) => {
 
 const showDebtSaved = ({ transaction: { debt }, customer, receipt }) => {
   const { element, close } = openDialog({
-    label: "Utang dicatat",
+    label: "Hutang dicatat",
     content: html`<span class="success-mark">${icon("check", 26)}</span>
-      <h2>Utang dicatat</h2>
+      <h2>Hutang dicatat</h2>
       <div>
-        <div class="muted">Utang ${customer.name} sekarang</div>
+        <div class="muted">Hutang ${customer.name} sekarang</div>
         <div class="receipt-change">${formatRupiah(balanceOf(customer))}</div>
       </div>
       <p class="muted">Naik ${formatRupiah(debt)} dari belanja ini.</p>
@@ -189,7 +215,7 @@ const showDebtSaved = ({ transaction: { debt }, customer, receipt }) => {
         ${shareButton()}<a
           class="button button--soft"
           href="/debt?id=${customer.id}"
-          >${icon("book", 18)}Lihat utang</a
+          >${icon("book", 18)}Lihat hutang</a
         >
       </div>`,
   });
@@ -217,6 +243,7 @@ const createCashierPage =
 
       if (dateInput.value === lastToday) dateInput.value = today;
 
+      dateInput.max = today;
       lastToday = today;
     };
 
@@ -236,7 +263,9 @@ const createCashierPage =
     };
 
     const renderCart = ({ cart, cash, saving }) => {
-      render(find("[data-items]"), cartItems(cart));
+      const items = find("[data-items]");
+
+      if (!syncCartItems(items, cart)) render(items, cartItems(cart));
       render(find("[data-presets]"), cashPresets(cart, cash));
       render(find("[data-change]"), changeSummary(cart, cash));
 
@@ -260,9 +289,7 @@ const createCashierPage =
         saving || !dateInput.value || cart.length === 0;
 
       find("[data-debt-label]").textContent =
-        cart.length && paidOf(cart, cash)
-          ? "Catat sisanya sebagai utang"
-          : "Hutang";
+        cart.length && paidOf(cart, cash) ? "Hutang sisanya" : "Hutang";
 
       cashInput.value = cash ? formatRupiah(cash) : "";
     };
@@ -309,11 +336,10 @@ const createCashierPage =
         const { cart, hasMissing } = cartDraft.load(userId, products);
 
         store.set({ products, cart, status: "ready" });
+        if (!cart.length) checkoutService.forgetPending();
 
         if (hasMissing) {
-          showFailure(
-            "Sebagian produk di keranjang sudah dihapus dari Produk.",
-          );
+          showFailure("Sebagian produk sudah dihapus.");
         }
       } catch (error) {
         console.error("Produk gagal dimuat:", error);
@@ -356,6 +382,16 @@ const createCashierPage =
       }
     };
 
+    const changeCart = (nextState) => {
+      if (store.get().saving) return;
+
+      followToday();
+      store.set(nextState(store.get()));
+      if (!store.get().cart.length) checkoutService.forgetPending();
+    };
+
+    const clearCart = () => changeCart(() => ({ cart: [], cash: 0 }));
+
     const checkout = async () => {
       followToday();
 
@@ -373,7 +409,15 @@ const createCashierPage =
 
         if (root.isConnected) showReceipt(change, receipt);
       } catch (error) {
-        showFailure("Transaksi gagal disimpan. Coba lagi.");
+        if (error.code === ALREADY_SAVED) {
+          openConfirm({
+            title: "Penjualan sudah tersimpan",
+            text: `${formatRupiah(error.total)} sudah tercatat. Kosongkan keranjang?`,
+            confirmText: "Kosongkan",
+            cancelText: "Penjualan lain",
+            onConfirm: clearCart,
+          });
+        } else showFailure(describeFailure(error, "Konfirmasi"));
       }
     };
 
@@ -401,19 +445,12 @@ const createCashierPage =
 
             if (root.isConnected) showDebtSaved(saved);
           } catch (error) {
-            throw new Error("Utang gagal dicatat. Coba lagi.", {
+            throw new Error(describeFailure(error, "Hutang"), {
               cause: error,
             });
           }
         },
       });
-    };
-
-    const changeCart = (nextState) => {
-      if (store.get().saving) return;
-
-      followToday();
-      store.set(nextState(store.get()));
     };
 
     onAction(root, {
@@ -427,7 +464,7 @@ const createCashierPage =
         })),
       decrease: ({ dataset: { id } }) =>
         changeCart(({ cart }) => ({ cart: decreaseInCart(cart, id) })),
-      clear: () => changeCart(() => ({ cart: [], cash: 0 })),
+      clear: clearCart,
       cash: ({ dataset: { amount } }) =>
         changeCart(() => ({ cash: Number(amount) })),
       checkout,
@@ -443,6 +480,44 @@ const createCashierPage =
     find('[name="search"]').addEventListener("input", ({ target }) =>
       store.set({ query: target.value }),
     );
+
+    const items = find("[data-items]");
+    let typed = null;
+
+    items.addEventListener("focusin", ({ target }) => {
+      if (!target.dataset.quantity) return;
+
+      typed = target.value;
+      target.select();
+    });
+
+    items.addEventListener("input", ({ target }) => {
+      if (!target.dataset.quantity) return;
+
+      const { quantity: id } = target.dataset;
+
+      target.value = digitsOnly(target.value).slice(0, 4);
+
+      const quantity = Number(target.value) || Number(typed);
+
+      if (quantity)
+        changeCart(({ cart }) => ({ cart: setQuantity(cart, id, quantity) }));
+    });
+
+    items.addEventListener("focusout", ({ target }) => {
+      if (!target.dataset.quantity) return;
+
+      const { quantity: id } = target.dataset;
+      const item = store.get().cart.find(({ product }) => product.id === id);
+
+      if (target.value !== "" && Number(target.value) === 0)
+        changeCart(({ cart }) => ({ cart: setQuantity(cart, id, 0) }));
+      else if (item) target.value = item.quantity;
+    });
+
+    items.addEventListener("keydown", ({ key, target }) => {
+      if (key === "Enter" && target.dataset.quantity) target.blur();
+    });
 
     cashInput.addEventListener("input", () =>
       store.set({

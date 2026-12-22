@@ -30,8 +30,8 @@ SimpleBiz menyediakan sejumlah fitur yang dirancang untuk memenuhi kebutuhan pel
 
 - Pengguna dapat melihat riwayat transaksi, membatalkan transaksi yang salah, mengirim atau mencetak struk, dan mengunduh laporan keuangan dalam PDF.
 
-### 6. Utang dan Pengeluaran
-- Pengguna dapat mencatat belanja pelanggan sebagai utang, mencatat pembayarannya, dan melihat siapa yang belum lunas.
+### 6. Hutang dan Pengeluaran
+- Pengguna dapat mencatat belanja pelanggan sebagai hutang, mencatat pembayarannya, dan melihat siapa yang belum lunas.
 - Pengguna dapat mencatat pengeluaran toko, sehingga Laporan menampilkan sisa uang.
 
 ### 7. Hapus Akun

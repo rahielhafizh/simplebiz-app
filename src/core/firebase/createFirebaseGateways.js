@@ -6,6 +6,8 @@ import {
   getAuth,
   onAuthStateChanged,
   reauthenticateWithCredential,
+  reload,
+  sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
@@ -14,7 +16,6 @@ import {
 } from "firebase/auth";
 import {
   collection,
-  deleteDoc,
   doc,
   documentId,
   getDoc,
@@ -24,10 +25,7 @@ import {
   onSnapshot,
   query,
   runTransaction,
-  setDoc,
-  updateDoc,
   where,
-  writeBatch,
 } from "firebase/firestore";
 import photoToDataUrl from "../images/photoToDataUrl.js";
 
@@ -55,6 +53,11 @@ const createFirebaseGateways = (config) => {
     return user;
   };
 
+  const write = (apply) =>
+    runTransaction(db, async (transaction) => {
+      apply(transaction);
+    });
+
   const transformAll = (edits) =>
     runTransaction(db, async (transaction) => {
       const refs = edits.map(({ path }) => doc(db, path));
@@ -62,7 +65,8 @@ const createFirebaseGateways = (config) => {
         refs.map((ref) => transaction.get(ref)),
       );
       const results = snapshots.map((snapshot, index) =>
-        edits[index].change(snapshot.exists() ? snapshot.data() : null));
+        edits[index].change(snapshot.exists() ? snapshot.data() : null),
+      );
 
       results.forEach((data, index) => {
         if (data === null) transaction.delete(refs[index]);
@@ -79,10 +83,9 @@ const createFirebaseGateways = (config) => {
 
     if (!docs.length) return undefined;
 
-    const batch = writeBatch(db);
-
-    docs.forEach(({ ref }) => batch.delete(ref));
-    await batch.commit();
+    await write((transaction) =>
+      docs.forEach(({ ref }) => transaction.delete(ref)),
+    );
 
     return removeAll(path);
   };
@@ -95,6 +98,12 @@ const createFirebaseGateways = (config) => {
         (await createUserWithEmailAndPassword(auth, email, password)).user,
       signOut: () => signOut(auth),
       sendPasswordReset: (email) => sendPasswordResetEmail(auth, email),
+      sendVerification: () => sendEmailVerification(auth.currentUser),
+      isEmailVerified: async () => {
+        await reload(auth.currentUser);
+
+        return auth.currentUser.emailVerified;
+      },
       changePassword: async (currentPassword, newPassword) => {
         await updatePassword(
           await reauthenticate(currentPassword),
@@ -157,9 +166,12 @@ const createFirebaseGateways = (config) => {
 
         return stop;
       },
-      set: (path, data) => setDoc(doc(db, path), data),
-      update: (path, data) => updateDoc(doc(db, path), data),
-      remove: (path) => deleteDoc(doc(db, path)),
+      set: (path, data) =>
+        write((transaction) => transaction.set(doc(db, path), data)),
+      update: (path, data) =>
+        write((transaction) => transaction.update(doc(db, path), data)),
+      remove: (path) =>
+        write((transaction) => transaction.delete(doc(db, path))),
       removeAll,
       transform: (path, change) => transformAll([{ path, change }]),
       transformAll,

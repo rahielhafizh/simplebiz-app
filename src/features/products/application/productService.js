@@ -1,3 +1,4 @@
+import createAttempts from '../../../shared/lib/attempts.js';
 import { generateProductId, isValidProduct, sortByName } from '../domain/product.js';
 
 const jakartaNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
@@ -17,7 +18,12 @@ const createProductService = ({ products, generateId = generateProductId, now = 
     }
   };
 
+  const attempts = createAttempts(generateId);
   let live = null;
+
+  const changeLive = (userId, change) => {
+    if (live?.userId === userId && live.items) live.items = change(live.items);
+  };
 
   const watch = (userId) => {
     live?.stop?.();
@@ -50,12 +56,15 @@ const createProductService = ({ products, generateId = generateProductId, now = 
     create: async (userId, { name, price, imageFile }) => {
       assertValid({ name, price });
 
-      const id = generateId();
-      const imageSrc = imageFile ? await savePhoto(userId, id, imageFile) : '';
+      const product = await attempts.run(userId, async (id) => {
+        const imageSrc = imageFile ? await savePhoto(userId, id, imageFile) : '';
 
-      await products.create(userId, {
-        id, name, price: String(price), imageSrc, createdAt: now(),
+        return products.create(userId, {
+          id, name, price: String(price), imageSrc, createdAt: now(),
+        });
       });
+
+      changeLive(userId, (items) => [...items.filter(({ id }) => id !== product.id), product]);
     },
 
     update: async (userId, productId, { name, price, imageFile }) => {
@@ -66,9 +75,13 @@ const createProductService = ({ products, generateId = generateProductId, now = 
       if (imageFile) changes.imageSrc = await savePhoto(userId, productId, imageFile);
 
       await products.update(userId, productId, changes);
+      changeLive(userId, (items) => items.map((item) => (item.id === productId ? { ...item, ...changes } : item)));
     },
 
-    remove: (userId, productId) => products.remove(userId, productId),
+    remove: async (userId, productId) => {
+      await products.remove(userId, productId);
+      changeLive(userId, (items) => items.filter(({ id }) => id !== productId));
+    },
   };
 };
 

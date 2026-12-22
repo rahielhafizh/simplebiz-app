@@ -1,4 +1,15 @@
+import { keepSaved } from '../../../shared/lib/saveError.js';
 import { addEntry, removeEntry, setDebtCanceled } from '../domain/customer.js';
+
+const isSameAmount = (saved, entry) => saved.amount === entry.amount;
+
+const addOnce = (customer, entry) => {
+  const saved = customer.entries.find(({ id }) => id === entry.id);
+
+  if (saved) keepSaved(saved, entry, isSameAmount);
+
+  return addEntry(customer, entry);
+};
 
 const createCustomerRepository = ({ documents }) => {
   const listPath = (userId) => `users/${userId}/customers`;
@@ -32,8 +43,8 @@ const createCustomerRepository = ({ documents }) => {
       (customer) => setDebtCanceled(customer, entryId, canceledAt),
     ),
     addPayment: (userId, customerId, entry) => save(
-      editOf(userId, customerId, (customer) => addEntry(customer, entry)),
-      { path: `${paymentsPath(userId)}/${entry.id}`, change: () => ({ ...entry, customerId }) },
+      editOf(userId, customerId, (customer) => addOnce(customer, entry)),
+      { path: `${paymentsPath(userId)}/${entry.id}`, change: (saved) => saved ?? { ...entry, customerId } },
     ),
     removePayment: (userId, customerId, entryId) => save(
       editOf(userId, customerId, (customer) => removeEntry(customer, entryId)),
