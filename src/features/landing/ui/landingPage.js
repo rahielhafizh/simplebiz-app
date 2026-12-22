@@ -39,7 +39,7 @@ const mountLandingPage = ({ root }) => render(root, html`<div class="landing">
     <section class="promo promo--debt"><div class="promo__text"><h2>Buku utang tidak hilang lagi</h2><p>Siapa yang belum bayar, berapa, dan sejak kapan. Semua tercatat.</p></div>
       <div class="promo-debt" aria-hidden="true">${DEBTS.map(debtExample)}</div></section>
   </main>
-  <footer class="landing__foot">&copy; 2023 Capstone C523-PS036's SimpleBiz Application. All rights reserved.</footer>
+  <footer class="landing__foot">&copy; 2023 SimpleBiz. All rights reserved.</footer>
 </div>`);
 
 export default mountLandingPage;
