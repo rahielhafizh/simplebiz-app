@@ -1,39 +1,53 @@
 import { html } from '../../../shared/ui/html.js';
 import icon from '../../../shared/ui/icon.js';
-import showToast from '../../../shared/ui/toast.js';
+import logo from '../../../shared/ui/logo.js';
+import shareText from '../../../shared/ui/shareText.js';
 import { receiptText } from '../domain/receipt.js';
 
-export const receiptView = (receipt, className = '') => html`<div class="receipt ${className}">
-  <div class="receipt__head"><strong>${receipt.storeName}</strong>${receipt.details.map((detail) => html`<div>${detail}</div>`)}<div>${receipt.when}</div></div>
-  <div class="receipt__items">${receipt.items.map(({ name, detail, total }) => html`<div><div>${name}</div><div class="receipt__line"><span>${detail}</span><span>${total}</span></div></div>`)}</div>
-  <div class="receipt__line receipt__total"><strong>Total</strong><strong>${receipt.total}</strong></div>
-  ${receipt.payment.map(([label, value]) => html`<div class="receipt__line"><span>${label}</span><span>${value}</span></div>`)}
-  <div class="receipt__thanks">Terima kasih</div></div>`;
+const PAPER_WIDTH = 80;
+const MIN_PAPER_HEIGHT = 90;
+const MM_PER_PIXEL = 25.4 / 96;
 
-export const receiptButtons = () => html`
-  <button type="button" class="button button--soft" data-action="share">${icon('share', 18)}Kirim struk</button>
+const line = (left, right, className = '') => html`<div class="receipt__line ${className}">${left}${right}</div>`;
+
+export const receiptView = ({
+  storeName, details, when: [date, time], items, total, payment,
+}, className = '') => html`<div class="receipt ${className}">
+  <div class="receipt__head"><strong class="receipt__store">${storeName}</strong>${details.map((detail) => html`<div class="receipt__detail">${detail}</div>`)}</div>
+  ${line(html`<strong>${date}</strong>`, html`<span class="receipt__detail">${time}</span>`, 'receipt__when')}
+  <div class="receipt__items">${items.map((item) => html`<div>${line(html`<strong>${item.name}</strong>`, html`<strong>${item.total}</strong>`)}<div class="receipt__detail">${item.detail}</div></div>`)}</div>
+  ${line(html`<strong class="receipt__caps">Total</strong>`, html`<strong>${total}</strong>`, 'receipt__total')}
+  ${payment.length > 0 && html`<div class="receipt__payment">${payment.map(([label, value]) => line(html`<span>${label}</span>`, html`<span>${value}</span>`))}</div>`}
+  <strong class="receipt__thanks receipt__caps">Terima kasih</strong>
+  <div class="receipt__brand">${logo(20)}<span>Supported by <strong>SimpleBiz</strong></span></div></div>`;
+
+export const shareButton = () => html`<button type="button" class="button button--soft" data-action="share">${icon('share', 18)}Kirim struk</button>`;
+
+export const receiptButtons = () => html`${shareButton()}
   <button type="button" class="button button--soft" data-action="print">${icon('print', 18)}Cetak</button>`;
 
-const copy = async (text) => {
-  try {
-    await window.navigator.clipboard.writeText(text);
-    showToast('Struk disalin. Tempel di WhatsApp.');
-  } catch (error) {
-    console.error('Struk gagal disalin:', error);
-    showToast('Struk gagal disalin. Coba Cetak.');
-  }
+const print = (dialog) => {
+  const paper = dialog.querySelector('.receipt');
+
+  paper.style.maxWidth = 'none';
+
+  const height = Math.max(MIN_PAPER_HEIGHT, Math.ceil(paper.offsetHeight * MM_PER_PIXEL) + 1);
+
+  paper.style.maxWidth = '';
+  dialog.querySelector('style')?.remove();
+
+  const page = document.createElement('style');
+
+  page.textContent = `@page { size: ${PAPER_WIDTH}mm ${height}mm; margin: 0; }`;
+  dialog.append(page);
+  window.print();
 };
 
-const share = async (text) => {
-  if (!window.navigator.share) return copy(text);
-  try {
-    return await window.navigator.share({ text });
-  } catch (error) {
-    return error.name === 'AbortError' ? undefined : copy(text);
-  }
-};
+export const shareReceipt = (receipt) => shareText(receiptText(receipt), {
+  copied: 'Struk disalin. Tempel di WhatsApp.', failed: 'Struk gagal disalin. Coba Cetak.',
+});
 
-export const receiptActions = (receipt) => ({
-  share: () => share(receiptText(receipt)),
-  print: () => window.print(),
+export const receiptActions = (receipt, dialog) => ({
+  share: () => shareReceipt(receipt),
+  print: () => print(dialog),
 });

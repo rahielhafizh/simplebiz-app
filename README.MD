@@ -28,7 +28,14 @@ SimpleBiz menyediakan sejumlah fitur yang dirancang untuk memenuhi kebutuhan pel
 - Pengguna akan melihat catatan transaksi yang ditampilkan berdasarkan tanggal transaksi serta jumlah seluruh produk sekaligus jumlah seluruh harga dari produk yang ditransaksikan pada tanggal tersebut.
 - Pengguna juga dapat melihat detail dari transaksi yang dilakukan pada tanggal tertentu yang detailnya ditampilkan berdasarkan nama-nama produk serta jumlah produk, harga satuan produk, dan total harga dari produk tersebut.
 
-- Pengguna dapat melihat riwayat transaksi, membatalkan transaksi yang salah, mengirim atau mencetak struk, dan mengunduh data penjualan.
+- Pengguna dapat melihat riwayat transaksi, membatalkan transaksi yang salah, mengirim atau mencetak struk, dan mengunduh laporan keuangan dalam PDF.
+
+### 6. Utang dan Pengeluaran
+- Pengguna dapat mencatat belanja pelanggan sebagai utang, mencatat pembayarannya, dan melihat siapa yang belum lunas.
+- Pengguna dapat mencatat pengeluaran toko, sehingga Laporan menampilkan sisa uang.
+
+### 7. Hapus Akun
+- Pengguna dapat mengunduh datanya, lalu menghapus akun beserta seluruh isinya.
 
 #
 ## Resources Used

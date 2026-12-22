@@ -1,36 +1,22 @@
-import { addDays, toIsoDate } from '../../../shared/lib/date.js';
 import createStore from '../../../shared/lib/store.js';
+import accountLink from '../../../shared/ui/accountLink.js';
 import onAction from '../../../shared/ui/actions.js';
-import { emptyMessage, loadError, segmented } from '../../../shared/ui/components.js';
+import setBusy from '../../../shared/ui/busy.js';
+import { emptyState, loadError, skeleton } from '../../../shared/ui/components.js';
 import { html, render } from '../../../shared/ui/html.js';
 import icon from '../../../shared/ui/icon.js';
-import showToast from '../../../shared/ui/toast.js';
+import { enableRangePicker, rangeSlot } from '../../../shared/ui/rangePicker.js';
+import showToast, { showFailure } from '../../../shared/ui/toast.js';
+import { ALREADY_PAID } from '../../debts/index.js';
 import { openTransaction } from '../../sales/index.js';
-import toCsv from '../domain/salesCsv.js';
-import { isValidRange } from '../domain/salesReport.js';
+import downloadReport from './downloadReport.js';
 import {
-  dailyChart, dayDetail, describeRange, productRanking, summary,
+  dayDetail, moneySummary, productRanking, salesSummary,
 } from './reportView.js';
 
-const layout = html`<main class="page">
-  <div class="page__head page__head--between"><h1>Laporan</h1><div class="range">
-    <div data-ranges></div>
-    <button type="button" class="range__custom" data-popover-trigger aria-expanded="false" aria-label="Pilih rentang tanggal" title="Pilih rentang tanggal">${icon('calendar')}</button>
-    <div class="panel range__panel" data-popover="panel" hidden>
-      <label class="field"><span>Dari</span><input type="date" name="from"></label>
-      <label class="field"><span>Sampai</span><input type="date" name="to"></label>
-      <p class="form-error" role="alert" data-range-error hidden>Tanggal awal tidak boleh melewati tanggal akhir.</p>
-    </div></div></div>
+const layout = (session) => html`<main class="page"><div class="page__head"><h1>Laporan</h1>${rangeSlot}
+  <button type="button" class="button button--line" data-action="download" data-busy="" aria-label="Unduh laporan PDF" title="Unduh laporan PDF">${icon('download')}<span class="wide-text">Unduh PDF</span></button>${accountLink(session)}</div>
   <div data-report></div></main>`;
-
-const saveFile = (name, text) => {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-};
 
 const shownDay = ({ report, selectedDate }) => report.days.find(({ date }) => date === selectedDate) ?? report.days.at(-1);
 
@@ -38,52 +24,50 @@ const reportContent = (state) => {
   const {
     status, report, range, order, images, dayView,
   } = state;
-  if (status === 'loading') return emptyMessage('Memuat laporan');
-  if (status === 'error') return loadError('Laporan gagal dimuat.');
-  if (!report.days.length) return emptyMessage(`Belum ada transaksi pada ${describeRange(range)}`);
+
+  if (status === 'loading') return skeleton('Memuat laporan');
+  if (status === 'error') return loadError('Laporan gagal dimuat');
+
+  const money = (report.days.length > 0 || report.spent !== 0 || report.income !== 0) && moneySummary(report);
+
+  if (!report.days.length) {
+    return html`<div class="report">${money}${emptyState({ iconName: 'chart', title: 'Belum ada transaksi', text: 'Penjualan yang Anda catat di Beranda Kasir muncul di sini.' })}</div>`;
+  }
+
   const day = shownDay(state);
-  return html`${summary(report, range)}${dailyChart(report.days, day.date)}
-    <div class="report-columns">${dayDetail(day, dayView)}${productRanking(report.products, order, (name) => images.get(name))}</div>`;
+
+  return html`<div class="report">${money}${salesSummary(report, range, day.date)}
+    <div class="report-columns">${dayDetail(day, dayView)}${productRanking(report.products, order, (name) => images.get(name))}</div></div>`;
 };
 
-const createReportsPage = ({ reportService, productService, checkoutService }) => ({ root, session }) => {
+const createReportsPage = ({
+  reportService, productService, checkoutService, period,
+}) => ({ root, session }) => {
   const { userId } = session;
-  const today = toIsoDate(new Date());
-  const presets = [
-    { text: 'Hari ini', value: 'today', range: { from: today, to: today } },
-    { text: '7 hari', value: 'week', range: { from: addDays(today, -6), to: today } },
-  ];
 
-  render(root, layout);
+  render(root, layout(session));
+
   const find = (selector) => root.querySelector(selector);
-  const fromInput = find('[name="from"]');
-  const toInput = find('[name="to"]');
-  const rangeError = find('[data-range-error]');
-
-  const renderRange = ({ from, to }) => {
-    const options = presets.map((preset) => ({
-      ...preset, active: preset.range.from === from && preset.range.to === to,
-    }));
-    render(find('[data-ranges]'), segmented('range', options));
-    find('.range__custom').classList.toggle('is-active', !options.some(({ active }) => active));
-    fromInput.value = from;
-    toInput.value = to;
-    rangeError.hidden = true;
-  };
 
   const store = createStore({
     status: 'loading', report: null, range: null, selectedDate: null, order: 'highest', dayView: 'products', images: new Map(),
-  }, (state, previous) => {
-    if (state.range !== previous.range) renderRange(state.range);
+  }, (state) => {
     const scrollLeft = find('.chart')?.scrollLeft;
+
     render(find('[data-report]'), reportContent(state));
+
     const chart = find('.chart');
+
     if (chart) chart.scrollLeft = scrollLeft ?? chart.scrollWidth;
   });
 
-  const load = async (range) => {
+  const load = async () => {
+    const range = period.range();
+
     store.set({ range, status: 'loading', selectedDate: null });
+
     const setIfCurrent = (patch) => { if (store.get().range === range) store.set(patch); };
+
     try {
       setIfCurrent({ report: await reportService.getReport(userId, range), status: 'ready' });
     } catch (error) {
@@ -95,6 +79,7 @@ const createReportsPage = ({ reportService, productService, checkoutService }) =
   const loadImages = async () => {
     try {
       const products = await productService.list(userId);
+
       store.set({ images: new Map(products.map(({ name, imageSrc }) => [name, imageSrc])) });
     } catch (error) {
       console.error('Foto produk gagal dimuat:', error);
@@ -103,54 +88,75 @@ const createReportsPage = ({ reportService, productService, checkoutService }) =
 
   const changeTransaction = async (run, message) => {
     const { range } = store.get();
+
     try {
       await run();
+
       const report = await reportService.getReport(userId, range);
+
       if (store.get().range === range) store.set({ report });
+
       showToast(message);
     } catch (error) {
       console.error('Transaksi gagal diubah:', error);
-      showToast('Transaksi gagal diubah. Coba lagi.');
+
+      showFailure(error.code === ALREADY_PAID
+        ? 'Utang ini sudah dibayar. Hapus dulu catatan bayarnya di menu Utang.'
+        : 'Transaksi gagal diubah. Coba lagi.');
     }
   };
 
   const showTransaction = (index) => {
     const { date, history } = shownDay(store.get());
+
     openTransaction({
       store: session,
       date,
       transaction: history[index],
-      onCancel: () => changeTransaction(() => checkoutService.cancel(userId, date, index), 'Transaksi dibatalkan.'),
-      onRestore: () => changeTransaction(() => checkoutService.restore(userId, date, index), 'Transaksi dikembalikan.'),
+      onCancel: () => changeTransaction(() => checkoutService.cancel(userId, date, index, history[index]), 'Transaksi dibatalkan.'),
+      onRestore: () => changeTransaction(() => checkoutService.restore(userId, date, index, history[index]), 'Transaksi dikembalikan.'),
     });
   };
 
-  const download = () => {
-    const { report, range: { from, to } } = store.get();
-    if (!report.transactions) showToast('Belum ada penjualan untuk diunduh.');
-    else saveFile(`penjualan-${from}-sampai-${to}.csv`, toCsv(report));
-  };
+  const download = async (button) => {
+    const { status, report, range } = store.get();
 
-  const applyCustomRange = () => {
-    const range = { from: fromInput.value, to: toInput.value };
-    if (!range.from || !range.to) return;
-    if (isValidRange(range)) load(range);
-    else rangeError.hidden = false;
+    if (status !== 'ready' || button.hasAttribute('aria-busy')) return;
+
+    if (report.left === null) {
+      showFailure('Sebagian catatan gagal dimuat, jadi laporan belum lengkap. Muat ulang halaman, lalu coba lagi.');
+      return;
+    }
+
+    if (!report.transactions && !report.expenses.length && !report.payments.length) {
+      showFailure('Belum ada catatan untuk diunduh.');
+      return;
+    }
+
+    setBusy(button, true);
+
+    try {
+      await downloadReport({ store: session, range, report });
+    } catch (error) {
+      console.error('Laporan PDF gagal dibuat:', error);
+      showFailure('Laporan gagal dibuat. Periksa internet Anda, lalu coba lagi.');
+    } finally {
+      setBusy(button, false);
+    }
   };
 
   onAction(root, {
-    retry: () => load({ ...store.get().range }),
-    range: ({ dataset: { value } }) => load({ ...presets.find((preset) => preset.value === value).range }),
+    retry: load,
     day: ({ dataset: { date } }) => store.set({ selectedDate: date }),
     dayView: ({ dataset: { value } }) => store.set({ dayView: value }),
     transaction: ({ dataset: { index } }) => showTransaction(Number(index)),
     download,
     order: ({ dataset: { value } }) => store.set({ order: value }),
   });
-  fromInput.addEventListener('change', applyCustomRange);
-  toInput.addEventListener('change', applyCustomRange);
 
-  return Promise.all([load({ ...presets[1].range }), loadImages()]);
+  enableRangePicker(root, { period, onChange: load });
+
+  return Promise.all([load(), loadImages()]);
 };
 
 export default createReportsPage;

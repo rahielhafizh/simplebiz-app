@@ -1,18 +1,45 @@
 :root {
-  --accent: #155e9e;
-  --accent-tint: #e9f1f8;
-  --accent-soft: #d5e3f0;
-  --ink: #14181d;
-  --muted: #5b6470;
-  --line: #e6e8eb;
-  --edge: #8a929d;
-  --fill: #f5f6f7;
+  --primary: #072ac8;
+  --primary-hover: #0622a0;
+  --primary-active: #051a7a;
+  --azure: #1e96fc;
+  --sky: #a2d6f9;
+  --gold: #ffc600;
+  --lemon: #fcf300;
+  --ink: #0b1437;
+  --muted: #4c5675;
+  --line: #dce6f0;
+  --edge: #7c88a6;
+  --bg: #f5fafe;
   --surface: #fff;
-  --danger: #b3261e;
-  --scrim: rgb(20 24 29 / 36%);
+  --fill: #ebf4fc;
+  --fill-active: #c9e3fa;
+  --tint: #ddeffd;
+  --disabled: #e3eaf2;
+  --disabled-ink: #5b6684;
+  --success: #0b6b3a;
+  --success-soft: #e4f5eb;
+  --warning: #6b4a00;
+  --gold-soft: #fff4cc;
+  --danger: #b42318;
+  --danger-hover: #912018;
+  --danger-active: #7a1b14;
+  --danger-soft: #fdecea;
+  --on-primary: #fff;
+  --promo-ink: #1c2a57;
+  --promo-hero: #95ccf2;
+  --promo-hero-tall: #94cbf2;
+  --promo-phone: #d0e4f4;
+  --promo-report: #dbe8f3;
+  --receipt-ink: #1a1a1c;
+  --receipt-muted: #5c5c61;
+  --receipt-line: #c6c6ca;
+  --receipt-fill: #f5f5f4;
+  --scrim: rgb(11 20 55 / 42%);
   --viewport: calc(100dvh / var(--text-scale));
   --text-scale: 1;
-  --shadow-float: 0 12px 40px rgb(20 24 29 / 16%), 0 0 0 1px var(--line);
+  --shadow-float: 0 12px 40px rgb(11 20 55 / 18%);
+  --shadow-raised: 0 1px 3px rgb(11 20 55 / 16%);
 }
 
 :root[data-text-size='large'] {
@@ -29,7 +56,7 @@
 
 body {
   margin: 0;
-  background: var(--surface);
+  background: var(--bg);
   color: var(--ink);
   font: 400 15px/1.45 Geist, system-ui, sans-serif;
 }
@@ -73,17 +100,26 @@ button:disabled {
 }
 
 a {
-  color: var(--accent);
+  color: var(--primary);
   font-weight: 500;
   text-decoration: none;
+}
+
+a:hover {
+  color: var(--primary-hover);
 }
 
 img {
   display: block;
 }
 
+input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--azure);
   outline-offset: 2px;
 }
 
@@ -104,11 +140,44 @@ strong {
   font-variant-numeric: tabular-nums;
 }
 
-.icon {
+.icon,
+.logo {
   display: block;
   flex: none;
+}
+
+.icon {
   fill: none;
   stroke: currentcolor;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.logo__sky {
+  fill: var(--sky);
+}
+
+.logo__gold {
+  fill: var(--gold);
+}
+
+.logo__lemon {
+  fill: var(--lemon);
+}
+
+.logo__primary {
+  fill: var(--primary);
+}
+
+.logo__azure {
+  fill: var(--azure);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  button,
+  input,
+  .button {
+    transition: background-color 0.12s, color 0.12s, border-color 0.12s;
+  }
 }

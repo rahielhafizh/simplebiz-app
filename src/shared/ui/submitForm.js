@@ -1,3 +1,5 @@
+import setBusy from './busy.js';
+
 const handleSubmit = (form, onSubmit) => {
   const errorMessage = form.querySelector('.form-error');
   const submit = form.querySelector('[type="submit"]');
@@ -5,8 +7,11 @@ const handleSubmit = (form, onSubmit) => {
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (submit.disabled) return;
+
     submit.disabled = true;
+    setBusy(submit, true);
     errorMessage.hidden = true;
+
     try {
       await onSubmit(Object.fromEntries(new FormData(form)));
     } catch (error) {
@@ -14,6 +19,7 @@ const handleSubmit = (form, onSubmit) => {
       errorMessage.hidden = false;
     } finally {
       submit.disabled = false;
+      setBusy(submit, false);
     }
   });
 };

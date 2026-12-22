@@ -10,20 +10,27 @@ const enablePopovers = (doc) => {
 
   doc.addEventListener('click', ({ target }) => {
     const trigger = target.closest('[data-popover-trigger]');
+
     if (trigger) {
       const willOpen = trigger.getAttribute('aria-expanded') !== 'true';
+
       closeAll();
       setOpen(trigger, willOpen);
+
       return;
     }
+
     const panel = target.closest('[data-popover]');
-    const hasPicked = panel?.dataset.popover === 'menu' && target.closest('a, button');
+    const hasPicked = panel?.dataset.popover === 'menu' && (target === panel || target.closest('a, button'));
+
     if (!panel || hasPicked) closeAll();
   });
 
   doc.addEventListener('keydown', (event) => {
     const trigger = event.key === 'Escape' && doc.querySelector(OPEN_TRIGGER);
+
     if (!trigger) return;
+
     closeAll();
     trigger.focus();
   });

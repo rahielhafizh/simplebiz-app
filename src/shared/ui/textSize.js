@@ -14,6 +14,7 @@ export const applyTextSize = (size = getTextSize()) => {
 
 export const setTextSize = (size) => {
   applyTextSize(size);
+
   try {
     window.localStorage.setItem(KEY, size);
   } catch (error) {

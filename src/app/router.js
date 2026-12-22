@@ -11,11 +11,14 @@ const createRouter = ({ routes, show }) => {
     document.addEventListener('click', (event) => {
       const link = event.target.closest('a[href]');
       const opensElsewhere = event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+
       if (!link || opensElsewhere) return;
       if (link.origin !== window.location.origin || !match(link.pathname)) return;
+
       event.preventDefault();
-      navigate(link.pathname);
+      navigate(link.pathname + link.search);
     });
+
     window.addEventListener('popstate', open);
     return open();
   };

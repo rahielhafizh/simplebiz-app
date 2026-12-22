@@ -21,8 +21,11 @@ const createProductService = ({ products, generateId = generateProductId, now = 
 
   const watch = (userId) => {
     live?.stop?.();
+
     const current = { userId };
+
     live = current;
+
     current.ready = new Promise((resolve, reject) => {
       current.stop = products.watchAll(userId, (items) => {
         resolve();
@@ -32,20 +35,24 @@ const createProductService = ({ products, generateId = generateProductId, now = 
         if (live === current) live = null;
       });
     });
+
     return current;
   };
 
   return {
     list: async (userId) => {
       const current = live?.userId === userId ? live : watch(userId);
+
       await current.ready;
       return sortByName(current.items);
     },
 
     create: async (userId, { name, price, imageFile }) => {
       assertValid({ name, price });
+
       const id = generateId();
       const imageSrc = imageFile ? await savePhoto(userId, id, imageFile) : '';
+
       await products.create(userId, {
         id, name, price: String(price), imageSrc, createdAt: now(),
       });
@@ -53,8 +60,11 @@ const createProductService = ({ products, generateId = generateProductId, now = 
 
     update: async (userId, productId, { name, price, imageFile }) => {
       assertValid({ name, price });
+
       const changes = { name, price: String(price) };
+
       if (imageFile) changes.imageSrc = await savePhoto(userId, productId, imageFile);
+
       await products.update(userId, productId, changes);
     },
 

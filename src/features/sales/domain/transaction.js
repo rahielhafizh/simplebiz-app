@@ -9,6 +9,8 @@ export const createTransaction = (cart, cash, now = new Date()) => ({
   ...toTransaction(cart),
 });
 
+export const isDebt = ({ debt }) => debt > 0;
+
 export const isCanceled = (transaction) => Boolean(transaction.canceledAt);
 
 export const totalOfTransaction = ({ products }) => products
@@ -19,6 +21,8 @@ export const countOfTransaction = ({ products }) => products
 
 export const markCanceled = (transaction, canceledAt) => {
   if (canceledAt) return isCanceled(transaction) ? transaction : { ...transaction, canceledAt };
+
   const { canceledAt: removed, ...restored } = transaction;
+
   return restored;
 };

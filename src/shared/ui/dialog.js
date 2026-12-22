@@ -4,6 +4,7 @@ const openDialog = ({
   content, label, variant = 'modal', onClose,
 }) => {
   const element = document.createElement('dialog');
+
   element.className = `dialog dialog--${variant}`;
   element.setAttribute('aria-label', label);
   render(element, content);
@@ -13,9 +14,11 @@ const openDialog = ({
     element.remove();
     onClose?.();
   });
+
   element.addEventListener('mousedown', (event) => {
     if (event.target === element) element.close();
   });
+
   element.showModal();
 
   return { element, close: () => element.close() };

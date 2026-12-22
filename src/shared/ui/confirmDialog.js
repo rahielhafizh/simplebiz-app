@@ -10,6 +10,7 @@ const openConfirm = ({
     content: html`<h2>${title}</h2><p class="muted">${text}</p>
       <div class="dialog__actions"><button type="button" class="button button--soft" data-action="cancel">${cancelText}</button><button type="button" class="button button--danger" data-action="confirm">${confirmText}</button></div>`,
   });
+
   onAction(element, {
     cancel: close,
     confirm: () => {

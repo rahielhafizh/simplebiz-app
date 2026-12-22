@@ -6,4 +6,7 @@
 @import '../features/auth/ui/auth.css';
 @import '../features/products/ui/products.css';
 @import '../features/sales/ui/sales.css';
+@import '../features/debts/ui/debts.css';
+@import '../features/expenses/ui/expenses.css';
 @import '../features/reports/ui/reports.css';
+@import '../features/help/ui/help.css';

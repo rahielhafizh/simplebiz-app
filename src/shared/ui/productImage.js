@@ -1,7 +1,7 @@
 import { html } from './html.js';
 import icon from './icon.js';
 
-const TONES = 4;
+const TONES = 3;
 
 const toneOf = (name) => [...name].reduce((sum, char) => sum + char.codePointAt(0), 0) % TONES;
 

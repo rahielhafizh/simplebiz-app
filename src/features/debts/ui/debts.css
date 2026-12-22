@@ -1,0 +1,364 @@
+.debts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  align-items: start;
+  gap: 24px;
+}
+
+.debt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.debt-list .segmented button {
+  flex: 1;
+}
+
+.owed {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--gold-soft);
+  color: var(--warning);
+}
+
+.owed > :nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.owed__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.owed__total {
+  display: block;
+  color: var(--ink);
+  font-size: 32px;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.owed__count {
+  text-align: right;
+}
+
+.owed__count strong {
+  display: block;
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+.people {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.people__hint {
+  text-align: center;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  text-align: left;
+}
+
+.person:hover {
+  background: var(--fill);
+}
+
+.person__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.person strong {
+  font-size: 17px;
+}
+
+.person__late {
+  color: var(--warning);
+  font-weight: 500;
+}
+
+.person-avatar {
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+}
+
+.person-avatar--0 {
+  background: var(--sky);
+}
+
+.person-avatar--1 {
+  background: var(--gold-soft);
+}
+
+.person-avatar--2 {
+  background: var(--tint);
+}
+
+.person-avatar.avatar--large {
+  width: 64px;
+  height: 64px;
+}
+
+.debt-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.debt-detail__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -6px -8px -8px 0;
+}
+
+.debt-detail__head h2 {
+  flex: 1;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.debt-detail__head .page__back {
+  display: none;
+}
+
+.debt-detail__who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.debt-detail__who strong {
+  margin-top: 10px;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.debt-detail__label {
+  margin-top: 12px;
+}
+
+.debt-detail__balance {
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.debt-detail h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  text-align: left;
+}
+
+button.entry:hover {
+  background: var(--fill);
+}
+
+.entry__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.entry__text .muted {
+  font-weight: 400;
+}
+
+.entry__paid {
+  color: var(--success);
+}
+
+.chip--gold {
+  background: var(--gold-soft);
+  color: var(--warning);
+}
+
+.chip--success {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.amount-row,
+.payment-left {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.amount-row {
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--fill);
+}
+
+.amount-row > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.amount-row__note {
+  display: block;
+}
+
+.amount-row strong,
+.payment-left strong {
+  flex: none;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.person-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 132px;
+  max-height: 340px;
+  margin: 0 -4px;
+  padding: 4px;
+  overflow-y: auto;
+}
+
+.person-choice {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  text-align: left;
+}
+
+.person-choice > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.person-choice:hover {
+  background: var(--fill);
+}
+
+.person-choice[aria-pressed='true'],
+.person-choice.is-new {
+  background: var(--tint);
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+.person-choice > .icon {
+  color: var(--primary);
+}
+
+@media (width >= 1200px) {
+  .person.is-selected {
+    background: var(--tint);
+    box-shadow: inset 0 0 0 2px var(--primary);
+  }
+}
+
+@media (width <= 1199px) {
+  .debts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .debt-page.is-detail .debt-list,
+  .debt-page.is-detail .page__head,
+  .debt-page:not(.is-detail) .debt-detail {
+    display: none;
+  }
+
+  .debt-detail {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .debt-detail__head {
+    margin: 0 -8px 0 -10px;
+  }
+
+  .debt-detail__head .page__back {
+    display: flex;
+  }
+}
+
+@media (width <= 760px) {
+  .owed {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .owed__total {
+    font-size: 26px;
+  }
+}
+
+@media (width <= 374px) {
+  :root[data-text-size='large'] .owed__icon {
+    display: none;
+  }
+
+  :root[data-text-size='large'] .person {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  :root[data-text-size='large'] .person__text {
+    flex-basis: calc(100% - 60px);
+  }
+
+  :root[data-text-size='large'] .person > :nth-child(3) {
+    margin-right: auto;
+    margin-left: 58px;
+  }
+}

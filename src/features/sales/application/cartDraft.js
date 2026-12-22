@@ -16,15 +16,20 @@ const createCartDraft = (getStorage = () => window.sessionStorage) => {
     clear,
     save: (userId, cart) => {
       if (!cart.length) return clear();
+
       const items = cart.map(({ product, quantity }) => ({ id: product.id, quantity }));
+
       return attempt((storage) => storage.setItem(KEY, JSON.stringify({ userId, items })));
     },
     load: (userId, products) => {
       const draft = attempt((storage) => JSON.parse(storage.getItem(KEY)));
+
       if (draft?.userId !== userId) return { cart: [], hasMissing: false };
+
       const cart = draft.items
         .map(({ id, quantity }) => ({ product: products.find((product) => product.id === id), quantity }))
         .filter(({ product }) => product);
+
       return { cart, hasMissing: cart.length < draft.items.length };
     },
   };

@@ -1,8 +1,8 @@
 import openDialog from '../../../shared/ui/dialog.js';
 import { html } from '../../../shared/ui/html.js';
 import icon from '../../../shared/ui/icon.js';
+import handleSubmit from '../../../shared/ui/submitForm.js';
 import { enablePasswordToggles, passwordField } from './passwordField.js';
-import handleSubmit from './submitForm.js';
 
 const openPasswordForm = ({ email, onSubmit }) => {
   const { element, close } = openDialog({
@@ -19,10 +19,13 @@ const openPasswordForm = ({ email, onSubmit }) => {
     </form>`,
   });
   const form = element.querySelector('form');
+
   enablePasswordToggles(form);
   form.querySelector('[data-close]').addEventListener('click', close);
+
   handleSubmit(form, async ({ currentPassword, newPassword }) => {
     if (newPassword === currentPassword) throw new Error('Password baru masih sama dengan yang lama.');
+
     await onSubmit({ currentPassword, newPassword });
     close();
   });

@@ -3,13 +3,14 @@ import describeAuthError from '../application/authErrors.js';
 import mountAuthForm from './authForm.js';
 
 const createLoginPage = ({ authService }) => ({ root, navigate }) => mountAuthForm(root, {
-  title: 'Selamat datang kembali',
+  title: 'Masuk',
   fields: [{
     label: 'Email', name: 'email', type: 'email', autocomplete: 'email',
   }],
   passwordAutocomplete: 'current-password',
   hint: html`<a class="auth__hint" href="/forgot-password">Lupa password?</a>`,
   submitText: 'Masuk',
+  busyText: 'Memeriksa',
   footer: html`Belum punya akun? <a href="/register">Daftar</a>`,
   onSubmit: async ({ email, password }) => {
     try {
@@ -18,6 +19,7 @@ const createLoginPage = ({ authService }) => ({ root, navigate }) => mountAuthFo
       console.error('Login gagal:', error);
       throw new Error(describeAuthError(error, 'Gagal masuk. Coba lagi.'));
     }
+
     await navigate('/dashboard');
   },
 });

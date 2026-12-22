@@ -10,6 +10,7 @@ const createForgotPasswordPage = ({ authService }) => ({ root }) => mountAuthFor
     label: 'Email', name: 'email', type: 'email', autocomplete: 'email',
   }],
   submitText: 'Kirim tautan',
+  busyText: 'Mengirim',
   footer: html`<a href="/login">Kembali ke halaman masuk</a>`,
   onSubmit: async ({ email }) => {
     try {
@@ -18,10 +19,12 @@ const createForgotPasswordPage = ({ authService }) => ({ root }) => mountAuthFor
       console.error('Email lupa password gagal dikirim:', error);
       throw new Error(describeAuthError(error, 'Tautan gagal dikirim. Coba lagi.'));
     }
+
     root.querySelector('.auth__intro').remove();
-    render(root.querySelector('form'), html`<div class="auth__sent" role="status"><span class="success-mark">${icon('check', 24)}</span>
+
+    render(root.querySelector('form'), html`<div class="auth__sent" role="status"><span class="success-mark">${icon('mail', 24)}</span>
       <p>Jika <strong>${email}</strong> terdaftar, tautannya sudah dikirim.</p>
-      <p>Buka email itu, lalu ketuk tautannya. Belum ada? Periksa folder Spam.</p></div>`);
+      <p>Buka email itu, lalu pilih tautannya. Belum ada? Periksa folder Spam.</p></div>`);
   },
 });
 

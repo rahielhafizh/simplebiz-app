@@ -9,13 +9,16 @@ export const passwordField = ({ label = 'Password', name = 'password', autocompl
 export const enablePasswordToggles = (root) => root.querySelectorAll('.password').forEach((field) => {
   const input = field.querySelector('input');
   const toggle = field.querySelector('[data-toggle-password]');
+
   const show = (isVisible) => {
     const label = isVisible ? 'Sembunyikan password' : 'Tampilkan password';
+
     input.type = isVisible ? 'text' : 'password';
     toggle.setAttribute('aria-label', label);
     toggle.title = label;
     render(toggle, icon(isVisible ? 'eyeOff' : 'eye'));
   };
+
   toggle.addEventListener('click', () => show(input.type === 'password'));
   show(false);
 });

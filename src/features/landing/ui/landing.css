@@ -1,4 +1,5 @@
 .landing {
+  background: var(--surface);
   font-size: 17px;
 }
 
@@ -26,15 +27,9 @@
   align-items: center;
   gap: 10px;
   color: var(--ink);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.02em;
-}
-
-.brand img {
-  width: 32px;
-  height: 28px;
-  object-fit: contain;
 }
 
 .promo {
@@ -46,23 +41,24 @@
 .promo img {
   width: 100%;
   height: auto;
+  mask-image: linear-gradient(transparent, black 16%);
 }
 
 .promo__text p {
-  color: #3c4f63;
+  color: var(--promo-ink);
   text-wrap: balance;
 }
 
 .promo--hero {
-  --backdrop: #cadeef;
+  --backdrop: var(--promo-hero);
 }
 
 .promo--phone {
-  --backdrop: #d4e4f0;
+  --backdrop: var(--promo-phone);
 }
 
 .promo--report {
-  --backdrop: #d9e3ec;
+  --backdrop: var(--promo-report);
 }
 
 .promo--hero .promo__text {
@@ -85,13 +81,12 @@
 .promo--hero p {
   max-width: 460px;
   margin: 20px 0 28px;
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1.5;
 }
 
 .promo--hero picture {
   display: block;
-  margin-top: -2.5%;
 }
 
 .promo-pair {
@@ -119,11 +114,71 @@
   text-wrap: balance;
 }
 
+.promo--debt {
+  --backdrop: var(--gold);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  margin-top: 24px;
+  padding: 48px 56px;
+}
+
+.promo--debt .promo__text {
+  max-width: 480px;
+}
+
+.promo--debt h2 {
+  margin-bottom: 12px;
+  font-size: clamp(26px, 3.4vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.promo-debt {
+  display: flex;
+  flex: 0 1 440px;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+}
+
+.promo-debt__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.promo-debt__row > :nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.promo-debt__row img {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  mask-image: none;
+}
+
+.promo-debt__amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
 .landing__foot {
   padding: 24px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 @media (width <= 760px) {
@@ -141,6 +196,10 @@
     border-radius: 26px;
   }
 
+  .promo--hero {
+    --backdrop: var(--promo-hero-tall);
+  }
+
   .promo-pair {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
@@ -149,5 +208,31 @@
 
   .promo-pair .promo__text {
     padding: 32px 24px 0;
+  }
+
+  .promo--debt {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+    margin-top: 16px;
+    padding: 30px 20px 20px;
+  }
+
+  .promo-debt {
+    flex: none;
+    padding: 16px;
+  }
+}
+
+@media (width <= 374px) {
+  :root[data-text-size='large'] .promo-debt__row {
+    flex-wrap: wrap;
+  }
+
+  :root[data-text-size='large'] .promo-debt__amount {
+    flex: 1 0 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 }
